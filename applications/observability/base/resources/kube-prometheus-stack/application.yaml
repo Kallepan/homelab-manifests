@@ -248,6 +248,37 @@ spec:
                   group_interval: 5m
                   repeat_interval: 12h
           extraObjects:
+            - apiVersion: v1
+              kind: ServiceAccount
+              metadata:
+                name: "{{ .Release.Name }}-grafana-sa-setup"
+                namespace: "{{ .Release.Namespace }}"
+            - apiVersion: rbac.authorization.k8s.io/v1
+              kind: Role
+              metadata:
+                name: "{{ .Release.Name }}-grafana-sa-setup"
+                namespace: "{{ .Release.Namespace }}"
+              rules:
+                - apiGroups: [""]
+                  resources: ["secrets"]
+                  verbs: ["create"]
+                - apiGroups: [""]
+                  resources: ["secrets"]
+                  resourceNames: ["grafana-ci-token"]
+                  verbs: ["get", "update", "patch"]
+            - apiVersion: rbac.authorization.k8s.io/v1
+              kind: RoleBinding
+              metadata:
+                name: "{{ .Release.Name }}-grafana-sa-setup"
+                namespace: "{{ .Release.Namespace }}"
+              roleRef:
+                apiGroup: rbac.authorization.k8s.io
+                kind: Role
+                name: "{{ .Release.Name }}-grafana-sa-setup"
+              subjects:
+                - kind: ServiceAccount
+                  name: "{{ .Release.Name }}-grafana-sa-setup"
+                  namespace: "{{ .Release.Namespace }}"
             - apiVersion: batch/v1
               kind: Job
               metadata:
@@ -259,6 +290,7 @@ spec:
               spec:
                 template:
                   spec:
+                    serviceAccountName: "{{ .Release.Name }}-grafana-sa-setup"
                     restartPolicy: OnFailure
                     containers:
                       - name: create-service-account
@@ -278,28 +310,98 @@ spec:
                           - /bin/sh
                           - -c
                           - |
+                            set -eu
+                            GRAFANA_URL="http://{{ .Release.Name }}-grafana.{{ .Release.Namespace }}.svc.cluster.local:3000"
+                            K8S_API="https://kubernetes.default.svc/api/v1/namespaces/{{ .Release.Namespace }}/secrets"
+                            K8S_CA="/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+                            K8S_TOKEN="$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)"
+                            SECRET_NAME="grafana-ci-token"
+
                             echo "Waiting for Grafana to be ready..."
-                            until curl -s -f "http://{{ .Release.Name }}-grafana.{{ .Release.Namespace }}.svc.cluster.local:3000/api/health"; do
+                            until curl -sf "$GRAFANA_URL/api/health" >/dev/null; do
                               sleep 5
                             done
 
-                            echo "Creating Grafana Service Account..."
-                            # 1. Create the Service Account
-                            SA_RESPONSE=$(curl -s -u "$GRAFANA_USER:$GRAFANA_PASS" \
-                              -X POST "http://{{ .Release.Name }}-grafana.{{ .Release.Namespace }}.svc.cluster.local:3000/api/serviceaccounts" \
+                            echo "Ensuring Grafana Service Account exists..."
+                            CREATED_SA=0
+                            SA_HTTP_CODE=$(curl -s -o /tmp/sa_resp.json -w "%{http_code}" -u "$GRAFANA_USER:$GRAFANA_PASS" \
+                              -X POST "$GRAFANA_URL/api/serviceaccounts" \
                               -H "Content-Type: application/json" \
                               -d '{"name":"ci-automation-sa","role":"Editor"}')
 
-                            SA_ID=$(echo "$SA_RESPONSE" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
-
-                            # 2. Generate a Token (if SA was created or already exists)
-                            if [ -n "$SA_ID" ]; then
-                              echo "Creating token for SA ID: $SA_ID"
-                              curl -s -u "$GRAFANA_USER:$GRAFANA_PASS" \
-                                -X POST "http://{{ .Release.Name }}-grafana.{{ .Release.Namespace }}.svc.cluster.local:3000/api/serviceaccounts/$SA_ID/tokens" \
-                                -H "Content-Type: application/json" \
-                                -d '{"name":"ci-token"}'
+                            if [ "$SA_HTTP_CODE" = "201" ]; then
+                              CREATED_SA=1
+                              SA_ID=$(sed -n 's/.*"id":\([0-9]*\).*/\1/p' /tmp/sa_resp.json | head -1)
+                            elif [ "$SA_HTTP_CODE" = "409" ]; then
+                              SA_ID=$(curl -sf -u "$GRAFANA_USER:$GRAFANA_PASS" \
+                                "$GRAFANA_URL/api/serviceaccounts/search?query=ci-automation-sa" \
+                                | grep -o '{"id":[0-9]*[^}]*"name":"ci-automation-sa"' \
+                                | sed -n 's/.*"id":\([0-9]*\).*/\1/p' | head -1)
+                            else
+                              echo "Unexpected status creating service account: $SA_HTTP_CODE"
+                              cat /tmp/sa_resp.json
+                              exit 1
                             fi
+
+                            if [ -z "${SA_ID:-}" ]; then
+                              echo "Failed to determine service account ID"
+                              exit 1
+                            fi
+
+                            SECRET_HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+                              --cacert "$K8S_CA" \
+                              -H "Authorization: Bearer $K8S_TOKEN" \
+                              "$K8S_API/$SECRET_NAME")
+
+                            if [ "$CREATED_SA" = "0" ] && [ "$SECRET_HTTP_CODE" = "200" ]; then
+                              EXISTING_TOKENS=$(curl -sf -u "$GRAFANA_USER:$GRAFANA_PASS" \
+                                "$GRAFANA_URL/api/serviceaccounts/$SA_ID/tokens")
+                              if echo "$EXISTING_TOKENS" | grep -q '"name":"ci-token"'; then
+                                echo "Service account, token, and Secret $SECRET_NAME already exist; nothing to do."
+                                exit 0
+                              fi
+                            fi
+
+                            # Delete any stale ci-token before creating a fresh one
+                            EXISTING_TOKEN_ID=$(curl -sf -u "$GRAFANA_USER:$GRAFANA_PASS" \
+                              "$GRAFANA_URL/api/serviceaccounts/$SA_ID/tokens" \
+                              | grep -o '"id":[0-9]*,"name":"ci-token"' \
+                              | sed -n 's/.*"id":\([0-9]*\).*/\1/p' | head -1 || true)
+                            if [ -n "${EXISTING_TOKEN_ID:-}" ]; then
+                              echo "Deleting existing ci-token (ID: $EXISTING_TOKEN_ID)..."
+                              curl -sf -u "$GRAFANA_USER:$GRAFANA_PASS" \
+                                -X DELETE "$GRAFANA_URL/api/serviceaccounts/$SA_ID/tokens/$EXISTING_TOKEN_ID" >/dev/null
+                            fi
+
+                            echo "Creating token for SA ID: $SA_ID"
+                            TOKEN_RESP=$(curl -sf -u "$GRAFANA_USER:$GRAFANA_PASS" \
+                              -X POST "$GRAFANA_URL/api/serviceaccounts/$SA_ID/tokens" \
+                              -H "Content-Type: application/json" \
+                              -d '{"name":"ci-token"}')
+                            SA_TOKEN=$(printf '%s' "$TOKEN_RESP" | sed -n 's/.*"key":"\([^"]*\)".*/\1/p')
+
+                            if [ -z "${SA_TOKEN:-}" ]; then
+                              echo "Failed to extract generated service account token"
+                              exit 1
+                            fi
+
+                            PAYLOAD="{\"apiVersion\":\"v1\",\"kind\":\"Secret\",\"metadata\":{\"name\":\"$SECRET_NAME\",\"namespace\":\"{{ .Release.Namespace }}\"},\"type\":\"Opaque\",\"stringData\":{\"token\":\"$SA_TOKEN\"}}"
+                            if [ "$SECRET_HTTP_CODE" = "200" ]; then
+                              echo "Updating Secret $SECRET_NAME..."
+                              curl -sf --cacert "$K8S_CA" \
+                                -H "Authorization: Bearer $K8S_TOKEN" \
+                                -H "Content-Type: application/strategic-merge-patch+json" \
+                                -X PATCH "$K8S_API/$SECRET_NAME" \
+                                -d "$PAYLOAD" >/dev/null
+                            else
+                              echo "Creating Secret $SECRET_NAME..."
+                              curl -sf --cacert "$K8S_CA" \
+                                -H "Authorization: Bearer $K8S_TOKEN" \
+                                -H "Content-Type: application/json" \
+                                -X POST "$K8S_API" \
+                                -d "$PAYLOAD" >/dev/null
+                            fi
+                            echo "Saved Grafana CI token to Secret $SECRET_NAME."
         prometheus:
           prometheusSpec:
             additionalArgs:
