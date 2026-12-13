@@ -20,6 +20,7 @@ spec:
   discoveryFilters:
     - "Kallepan/homelab-manifests"
     - "Kallepan/rule-of-law"
+    - "Kallepan/mcp-gateway"
   renovateConfig:
     configMapRef:
       name: renovate-github-config
