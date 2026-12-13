@@ -129,22 +129,23 @@ data:
       # see https://backstage.io/docs/features/software-templates/configuration for software template options
 
     catalog:
+      rules:
+        - allow: [Component, System, API, Resource, Location, User, Group, Template, Domain]
       locations:
         - type: file
           target: ./catalog-info.yaml
-
         - type: url
-          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/raw/main/catalog/homelab.yaml
+          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/blob/main/catalog/homelab.yaml
         - type: url
-          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/raw/main/catalog/argocd.yaml
+          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/blob/main/catalog/argocd.yaml
         - type: url
-          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/raw/main/catalog/services.yaml
+          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/blob/main/catalog/services.yaml
         - type: url
-          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/raw/main/catalog/organization.yaml
+          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/blob/main/catalog/organization.yaml
           rules:
             - allow: [User, Group]
         - type: url
-          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/raw/main/templates/new-homelab-service/template.yaml
+          target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/blob/main/templates/new-homelab-service/template.yaml
           rules:
             - allow: [Template]
 
