@@ -21,6 +21,7 @@ spec:
           namespaces:
             - homepage
             - buildkitd
+            - backstage
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: reloader
