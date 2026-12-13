@@ -130,7 +130,7 @@ data:
 
     catalog:
       rules:
-        - allow: [Component, System, API, Resource, Location, User, Group, Template]
+        - allow: [Component, System, API, Resource, Location, User, Group, Template, Domain]
       locations:
         - type: file
           target: ./catalog-info.yaml
