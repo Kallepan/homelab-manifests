@@ -332,7 +332,10 @@ spec:
                             if [ "$SA_HTTP_CODE" = "201" ]; then
                               CREATED_SA=1
                               SA_ID=$(sed -n 's/.*"id":\([0-9]*\).*/\1/p' /tmp/sa_resp.json | head -1)
-                            elif [ "$SA_HTTP_CODE" = "409" ]; then
+                            elif [ "$SA_HTTP_CODE" = "409" ] || {
+                              [ "$SA_HTTP_CODE" = "400" ] &&
+                              grep -q '"messageId":"serviceaccounts.ErrAlreadyExists"' /tmp/sa_resp.json
+                            }; then
                               SA_ID=$(curl -sf -u "$GRAFANA_USER:$GRAFANA_PASS" \
                                 "$GRAFANA_URL/api/serviceaccounts/search?query=ci-automation-sa" \
                                 | grep -o '{"id":[0-9]*[^}]*"name":"ci-automation-sa"' \
