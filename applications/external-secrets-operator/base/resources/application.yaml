@@ -12,7 +12,7 @@ spec:
   source:
     chart: external-secrets
     repoURL: https://charts.external-secrets.io
-    targetRevision: "2.*"
+    targetRevision: "3.*"
     helm:
       valuesObject:
         installCRDs: true
