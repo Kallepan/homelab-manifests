@@ -5,7 +5,7 @@
     "kubectl@1.37.4",
     "kustomize@5.8.3",
     "just@1.59.0",
-    "prek@0.6.0",
+    "prek@0.6.1",
     "yamllint@1.38.0",
     "git@2.56.1"
   ],
