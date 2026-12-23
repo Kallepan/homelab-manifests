@@ -1,0 +1,15 @@
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaUser
+metadata:
+  name: sentry
+  namespace: sentry
+  labels:
+    strimzi.io/cluster: sentry-kafka
+spec:
+  authentication:
+    type: scram-sha-512
+    password:
+      valueFrom:
+        secretKeyRef:
+          name: sentry-kafka-credentials
+          key: password

@@ -1,0 +1,78 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sentry
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    chart: sentry
+    repoURL: https://sentry-kubernetes.github.io/charts
+    targetRevision: "37.2.0"
+    helm:
+      releaseName: sentry
+      valuesObject:
+        user:
+          create: true
+          email: admin@sentry.svc.home.arpa
+          existingSecret: sentry-credentials
+          existingSecretKey: admin-password
+        sentry:
+          existingSecret: sentry-credentials
+          existingSecretKey: secret-key
+        externalClickhouse:
+          host: chi-sentry-clickhouse-sentry-cluster-0-0.sentry.svc.cluster.local
+          tcpPort: 9000
+          httpPort: 8123
+          username: default
+          password: ""
+          database: default
+          singleNode: true
+          clusterName: sentry-cluster
+        kafka:
+          enabled: false
+        externalKafka:
+          host: sentry-kafka-kafka-bootstrap.sentry.svc.cluster.local
+          port: 9092
+          sasl:
+            mechanism: SCRAM-SHA-512
+            existingSecret: sentry-kafka-credentials
+            existingSecretKeys:
+              mechanism: mechanism
+              username: username
+              password: password
+          security:
+            protocol: SASL_PLAINTEXT
+          provisioning:
+            enabled: true
+            replicationFactor: 1
+            minInsyncReplicas: 1
+            numPartitions: 1
+        postgresql:
+          enabled: false
+        externalPostgresql:
+          host: sentry-postgresql-rw.sentry.svc.cluster.local
+          port: 5432
+          database: sentry
+          username: sentry
+          existingSecret: sentry-postgresql-app
+          existingSecretKeys:
+            password: password
+            username: username
+        redis:
+          enabled: true
+        service:
+          externalPort: 9000
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: sentry
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
