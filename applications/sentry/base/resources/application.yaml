@@ -16,6 +16,9 @@ spec:
     helm:
       releaseName: sentry
       valuesObject:
+        config:
+          sentryConfPy: |
+            CSRF_TRUSTED_ORIGINS = ["https://sentry.svc.home.arpa"]
         user:
           create: true
           email: admin@sentry.svc.home.arpa
