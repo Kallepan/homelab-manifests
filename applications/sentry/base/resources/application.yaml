@@ -17,6 +17,8 @@ spec:
       releaseName: sentry
       valuesObject:
         config:
+          configYml:
+            system.url-prefix: https://sentry.svc.home.arpa
           sentryConfPy: |
             CSRF_TRUSTED_ORIGINS = ["https://sentry.svc.home.arpa"]
         user:
