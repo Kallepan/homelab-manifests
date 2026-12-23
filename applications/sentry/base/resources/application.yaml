@@ -31,6 +31,9 @@ spec:
           existingSecretKey: secret-key
           web:
             strategyType: Recreate
+            customCA:
+              secretName: homelab-ca
+              item: ca.crt
         externalClickhouse:
           host: chi-sentry-clickhouse-sentry-cluster-0-0.sentry.svc.cluster.local
           tcpPort: 9000
