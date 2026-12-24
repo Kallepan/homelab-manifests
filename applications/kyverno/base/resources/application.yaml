@@ -24,6 +24,11 @@ spec:
           enableDefaultRegistryMutation: false
         admissionController:
           replicas: 2
+          container:
+            resources:
+              limits:
+                cpu: 500m
+                memory: 384Mi
           podDisruptionBudget:
             enabled: true
             minAvailable: 1
@@ -41,6 +46,10 @@ spec:
             additionalLabels:
               release: kube-prometheus-stack
         backgroundController:
+          resources:
+            limits:
+              cpu: 500m
+              memory: 128Mi
           metricsService:
             create: true
           serviceMonitor:
@@ -48,6 +57,10 @@ spec:
             additionalLabels:
               release: kube-prometheus-stack
         reportsController:
+          resources:
+            limits:
+              cpu: 500m
+              memory: 128Mi
           metricsService:
             create: true
           serviceMonitor:
