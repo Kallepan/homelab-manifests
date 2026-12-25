@@ -9,49 +9,15 @@ data:
   GITLAB_HOST: gitlab.svc.home.arpa
   app-config.yaml: |
     app:
-      title: HomeLab Backstage
       baseUrl: https://backstage.svc.home.arpa
 
-    # Enable all packages by default, this will discover packages from packages/app/package.json
-      packages: all
-
-      extensions:
-        # Disable the nav items that we're manually rendering in packages/app/src/modules/nav/Sidebar.tsx
-        - nav-item:search: false
-        - nav-item:user-settings: false
-        - nav-item:catalog: false
-        - nav-item:scaffolder: false
-
-        # Configure Homepage
-        - page:home:
-            config:
-              path: /
-              title: Home
-
-        # Configure the catalog plugin to be available at the /catalog path with the title "Catalog"
-        - page:catalog:
-            config:
-              path: /catalog
-              title: Catalog
-
-        # The Backstage integration for the Tech Radar based on Zalando's Tech Radar open sourced on GitHub.
-        - page:tech-radar:
-            config:
-              path: /tech-radar
-              title: Tech Radar
-
-    techRadar:
-      url: https://gitlab.svc.home.arpa/homelab/techradar/-/blob/main/techradar.json
-
-
-    organization:
-      name: HomeLab
+    techdocs:
+      generator:
+        runIn: local
 
     backend:
       baseUrl: https://backstage.svc.home.arpa
       listen: ':7007'
-      csp:
-        connect-src: ["'self'", 'http:', 'https:']
       cors:
         origin: https://backstage.svc.home.arpa
       database:
@@ -62,16 +28,8 @@ data:
           user: ${POSTGRES_USER}
           password: ${POSTGRES_PASSWORD}
           database: ${POSTGRES_DB}
-      # see https://backstage.io/docs/ai/mcp-actions#actions-configuration for more details
-      actions:
-        pluginSources:
-          - auth
-          - catalog
-          - scaffolder
 
     integrations:
-      # GitLab integration configuration
-      # See https://backstage.io/docs/integrations/gitlab/locations
       gitlab:
         - host: ${GITLAB_HOST}
           apiBaseUrl: https://${GITLAB_HOST}/api/v4
@@ -89,31 +47,10 @@ data:
               url: ${ARGOCD_SERVER_URL}
               token: ${ARGOCD_AUTH_TOKEN}
 
-    proxy:
-      endpoints:
-        '/argocd/api':
-          target: '${ARGOCD_SERVER_URL}/api/v1/'
-          changeOrigin: true
-          secure: true
-          headers:
-            Cookie: ${ARGOCD_AUTH_TOKEN}
-
-    # Reference documentation http://backstage.io/docs/features/techdocs/configuration
-    # Note: After experimenting with basic setup, use CI/CD to generate docs
-    # and an external cloud storage when deploying TechDocs for production use-case.
-    # https://backstage.io/docs/features/techdocs/how-to-guides#how-to-migrate-from-techdocs-basic-to-recommended-deployment-approach
-    techdocs:
-      builder: 'local' # Alternatives - 'external'
-      generator:
-        runIn: 'local' # Alternatives - 'local'
-      publisher:
-        type: 'local' # Alternatives - 'googleGcs' or 'awsS3'. Read documentation for using alternatives.
-
     auth:
+      environment: production
       session:
         secret: ${AUTH_SESSION_SECRET}
-      environment: production
-
       providers:
         oidc:
           production:
@@ -125,12 +62,7 @@ data:
               resolvers:
                 - resolver: emailMatchingUserEntityProfileEmail
 
-    scaffolder:
-      # see https://backstage.io/docs/features/software-templates/configuration for software template options
-
     catalog:
-      rules:
-        - allow: [Component, System, API, Resource, Location, User, Group, Template, Domain]
       locations:
         - type: file
           target: ./catalog-info.yaml
@@ -172,8 +104,3 @@ data:
         - ingresses
         - statefulsets
         - daemonsets
-
-    # see https://backstage.io/docs/permissions/getting-started for more on the permission framework
-    permission:
-      # setting this to `false` will disable permissions
-      enabled: true
