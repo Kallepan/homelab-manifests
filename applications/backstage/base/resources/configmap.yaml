@@ -18,6 +18,8 @@ data:
     backend:
       baseUrl: https://backstage.svc.home.arpa
       listen: ':7007'
+      csp:
+        connect-src: ["'self'", 'https:']
       cors:
         origin: https://backstage.svc.home.arpa
       database:
