@@ -3,6 +3,9 @@ kind: ScheduledBackup
 metadata:
   name: gitlab-postgresql-backup
   namespace: gitlab
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   schedule: "0 0 1 * * *"
   backupOwnerReference: self
@@ -14,6 +17,9 @@ kind: ScheduledBackup
 metadata:
   name: gitlab-registry-postgresql-backup
   namespace: gitlab
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   schedule: "0 0 1 * * *"
   backupOwnerReference: self

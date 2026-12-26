@@ -3,6 +3,9 @@ kind: Cluster
 metadata:
   name: gitlab-postgresql
   namespace: gitlab
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   instances: 2
 
@@ -46,6 +49,9 @@ kind: Cluster
 metadata:
   name: gitlab-registry-postgresql
   namespace: gitlab
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   instances: 2
 

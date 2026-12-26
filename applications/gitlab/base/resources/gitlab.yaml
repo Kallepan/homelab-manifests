@@ -3,6 +3,9 @@ kind: GitLab
 metadata:
   name: gitlab
   namespace: gitlab
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   chart:
     # Chore: Update the chart version
@@ -22,16 +25,52 @@ spec:
             enabled: true
             size: 50Gi
             storageClass: ceph-block
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+              additionalLabels:
+                release: kube-prometheus-stack
+        gitlab-exporter:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+              additionalLabels:
+                release: kube-prometheus-stack
+        gitlab-pages:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+              additionalLabels:
+                release: kube-prometheus-stack
         gitlab-shell:
           sshDaemon: gitlab-sshd
           config:
-            proxyProtocol: true
-            proxyPolicy: "use"
-          istio:
-            entryPoint: ssh
+            proxyProtocol: false
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+              additionalLabels:
+                release: kube-prometheus-stack
         kas:
           ingress:
             enabled: false
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+              additionalLabels:
+                release: kube-prometheus-stack
+        sidekiq:
+          metrics:
+            enabled: true
+            podMonitor:
+              enabled: true
+              additionalLabels:
+                release: kube-prometheus-stack
         toolbox:
           backups:
             cron:
@@ -55,6 +94,19 @@ spec:
             accessMode: ReadWriteOnce
             storageClass: ceph-block
         webservice:
+          metrics:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+              additionalLabels:
+                release: kube-prometheus-stack
+          workhorse:
+            metrics:
+              enabled: true
+              serviceMonitor:
+                enabled: true
+                additionalLabels:
+                  release: kube-prometheus-stack
           monitoring:
             ipWhitelist:
               # Kubernetes Cluster IP Range
@@ -216,3 +268,9 @@ spec:
             key: password
           migrations:
             enabled: true
+        metrics:
+          enabled: true
+          serviceMonitor:
+            enabled: true
+            additionalLabels:
+              release: kube-prometheus-stack

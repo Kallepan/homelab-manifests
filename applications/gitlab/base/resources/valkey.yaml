@@ -4,7 +4,7 @@ metadata:
   name: gitlab-valkey
   namespace: argocd
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "2"
   finalizers:
     - resources-finalizer.argocd.argoproj.io
 spec:
@@ -28,8 +28,13 @@ spec:
           size: 8Gi
           storageClass: ceph-block
         replica:
+          enabled: false
+        metrics:
           enabled: true
-          replicas: 1
+          serviceMonitor:
+            enabled: true
+            labels:
+              release: kube-prometheus-stack
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: gitlab
@@ -39,3 +44,4 @@ spec:
       selfHeal: true
     syncOptions:
       - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true

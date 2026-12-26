@@ -3,6 +3,9 @@ kind: HTTPRoute
 metadata:
   name: httproute-gitlab
   namespace: gitlab
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -29,6 +32,9 @@ kind: HTTPRoute
 metadata:
   name: httproute-gitlab-registry
   namespace: gitlab
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -55,6 +61,9 @@ kind: HTTPRoute
 metadata:
   name: httproute-gitlab-kas
   namespace: gitlab
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io
@@ -91,6 +100,9 @@ kind: HTTPRoute
 metadata:
   name: httproute-gitlab-pages
   namespace: gitlab
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   parentRefs:
     - group: gateway.networking.k8s.io

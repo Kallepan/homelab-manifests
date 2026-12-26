@@ -500,17 +500,6 @@ spec:
                 relabel_configs:
                   - target_label: k8s_cluster
                     replacement: none
-              - job_name: gitlab
-                metrics_path: /-/metrics
-                scheme: https
-                static_configs:
-                  - targets:
-                      - gitlab.svc.home.arpa
-                tls_config:
-                  ca_file: /etc/prometheus/secrets/homelab-ca/homelab-ca.crt
-                relabel_configs:
-                  - target_label: k8s_cluster
-                    replacement: service
               - job_name: blackbox_http
                 metrics_path: /probe
                 params:
