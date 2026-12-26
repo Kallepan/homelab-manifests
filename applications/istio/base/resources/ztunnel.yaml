@@ -11,7 +11,7 @@ spec:
   project: default
   source:
     chart: ztunnel
-    repoURL: https://istio-release.storage.googleapis.com/charts
+    repoURL: https://blob.istio.io/istio-release/charts
     targetRevision: 1.*.*
     helm:
       releaseName: ztunnel
