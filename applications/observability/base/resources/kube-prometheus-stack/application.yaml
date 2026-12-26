@@ -223,7 +223,7 @@ spec:
             auth.basic:
               enabled: true
             auth.anonymous:
-              enabled: true
+              enabled: false
             auth.generic_oauth:
               enabled: true
               name: Keycloak-OAuth

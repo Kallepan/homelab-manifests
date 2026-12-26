@@ -5,3 +5,4 @@ resources:
   - application.yaml
   - certificate.yaml
   - http-route.yaml
+  - authorization-policy.yaml

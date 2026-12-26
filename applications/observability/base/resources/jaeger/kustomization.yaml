@@ -5,3 +5,4 @@ resources:
   - certificate.yaml
   - jaeger.yaml
   - http-route.yaml
+  - authorization-policy.yaml
