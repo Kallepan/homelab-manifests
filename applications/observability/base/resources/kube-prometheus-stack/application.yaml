@@ -243,7 +243,7 @@ spec:
             - name: Loki
               type: loki
               access: proxy
-              url: http://loki-gateway.observability.svc.cluster.local
+              url: http://loki-query-frontend.observability.svc.cluster.local:3100
               isDefault: false
               editable: true
               uid: loki
