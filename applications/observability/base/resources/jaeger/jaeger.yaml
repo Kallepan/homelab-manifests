@@ -3,21 +3,23 @@ kind: OpenTelemetryCollector
 metadata:
   name: jaeger
   namespace: observability
+  annotations:
+    argocd.argoproj.io/sync-wave: "6"
 spec:
   image: jaegertracing/jaeger:2.23.0
   ports:
     - name: jaeger-query
       port: 16686
       protocol: TCP
-      targetPort: 0
+      targetPort: 16686
     - name: grpc-otlp
       port: 4317
       protocol: TCP
-      targetPort: 0
+      targetPort: 4317
     - name: otlp-http
       port: 4318
       protocol: TCP
-      targetPort: 0
+      targetPort: 4318
   config:
     service:
       extensions:

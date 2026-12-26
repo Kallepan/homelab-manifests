@@ -175,8 +175,8 @@
         "allValue": ".*",
         "allowCustomValue": false,
         "current": {
-          "text": "infrastructure",
-          "value": "infrastructure"
+          "text": "service",
+          "value": "service"
         },
         "datasource": {
           "type": "loki",

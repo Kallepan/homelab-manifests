@@ -11,4 +11,3 @@ spec:
     kind: ClusterIssuer
   dnsNames:
     - jaeger.svc.home.arpa
-    - jaeger-collector.svc.home.arpa

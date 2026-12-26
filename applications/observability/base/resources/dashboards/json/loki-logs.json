@@ -169,7 +169,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "{k8s_cluster=~\"$cluster\", k8s_namespace_name=~\"$namespace\", k8s_container_name=~\"$container\", k8s_pod_name=~\"$pod_name\",log_severity=~\"$log_severity\"}",
+          "expr": "{k8s_cluster=~\"$cluster\", k8s_namespace_name=~\"$namespace\", k8s_container_name=~\"$container\", k8s_pod_name=~\"$pod_name\",log_severity=~\"$log_severity\"} |= \"$query\"",
           "queryType": "range",
           "refId": "A"
         }

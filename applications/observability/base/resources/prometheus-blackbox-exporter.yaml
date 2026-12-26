@@ -16,6 +16,13 @@ spec:
     helm:
       releaseName: prometheus-blackbox-exporter
       valuesObject:
+        resources:
+          requests:
+            cpu: 25m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
         extraVolumes:
           - name: homelab-ca
             secret:
@@ -73,40 +80,6 @@ spec:
                   insecure_skip_verify: false
                 preferred_ip_protocol: "ip4"
                 ip_protocol_fallback: false
-            http_post_2xx:
-              prober: http
-              timeout: 5s
-              http:
-                method: POST
-                headers:
-                  Content-Type: application/json
-                body: "{}"
-            tls_connect:
-              prober: tcp
-              timeout: 5s
-              tcp:
-                tls: true
-            icmp_example:
-              prober: icmp
-              timeout: 5s
-              icmp:
-                preferred_ip_protocol: "ip4"
-                source_ip_address: "127.0.0.1"
-            dns_udp_example:
-              prober: dns
-              timeout: 5s
-              dns:
-                query_name: "home.arpa"
-                query_type: "A"
-                valid_rcodes:
-                  - NOERROR
-                validate_answer_rrs:
-                  fail_if_matches_regexp:
-                    - ".*127.0.0.1"
-                  fail_if_all_match_regexp:
-                    - ".*127.0.0.1"
-                  fail_if_not_matches_regexp:
-                    - "home.arpa\t300\tIN\tA\t10.10.10.1"
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: observability
@@ -114,3 +87,5 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

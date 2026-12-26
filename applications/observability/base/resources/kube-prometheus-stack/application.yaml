@@ -22,12 +22,42 @@ spec:
             selector:
               k8s-app: kube-controller-manager # Fix selector for kube-etcd for Talos (set itentionally to kube-controller-manager because all master nodes has the same roles)
         kube-state-metrics:
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 150m
+              memory: 256Mi
           metricLabelsAllowlist:
             - nodes=[*]
             - namespaces=[*]
             - configmaps=[*]
+        prometheus-node-exporter:
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 150m
+              memory: 128Mi
+        prometheusOperator:
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
         alertmanager:
           alertmanagerSpec:
+            resources:
+              requests:
+                cpu: 50m
+                memory: 128Mi
+              limits:
+                cpu: 200m
+                memory: 256Mi
             externalUrl: https://alerts.svc.home.arpa
             secrets:
               - alertmanager-mattermost-webhook-url
@@ -115,6 +145,13 @@ spec:
             kubeProxy: false # Disabled due to cilium
         defaultDashboardsEnabled: true
         grafana:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           admin:
             existingSecret: grafana-admin-credentials
             userKey: admin-user
@@ -151,6 +188,7 @@ spec:
             custom:
               cloudnativepg:
                 gnetId: 20417
+                revision: 5
                 datasource: Prometheus
           envValueFrom:
             GF_AUTH_GENERIC_OAUTH_CLIENT_ID:
@@ -188,7 +226,8 @@ spec:
               allow_sign_up: true
               allow_assign_grafana_admin: true
               auto_login: false
-              tls_skip_verify_insecure: true
+              tls_skip_verify_insecure: false
+              tls_client_ca: /etc/ssl/certs/homelab-ca.crt
               client_id: $__env{GF_AUTH_GENERIC_OAUTH_CLIENT_ID}
               client_secret: $__env{GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET}
               scopes: openid email profile offline_access roles
@@ -204,7 +243,7 @@ spec:
             - name: Loki
               type: loki
               access: proxy
-              url: http://loki-query-frontend.observability.svc.cluster.local:3100
+              url: http://loki-gateway.observability.svc.cluster.local
               isDefault: false
               editable: true
               uid: loki
@@ -288,13 +327,37 @@ spec:
                   "helm.sh/hook": post-install,post-upgrade
                   "helm.sh/hook-delete-policy": hook-succeeded,before-hook-creation
               spec:
+                activeDeadlineSeconds: 300
+                backoffLimit: 3
                 template:
                   spec:
                     serviceAccountName: "{{ .Release.Name }}-grafana-sa-setup"
                     restartPolicy: OnFailure
+                    volumes:
+                      - name: tmp
+                        emptyDir: {}
                     containers:
                       - name: create-service-account
-                        image: curlimages/curl:latest
+                        image: curlimages/curl:8.24.0
+                        securityContext:
+                          runAsNonRoot: true
+                          runAsUser: 100
+                          runAsGroup: 101
+                          allowPrivilegeEscalation: false
+                          readOnlyRootFilesystem: true
+                          capabilities:
+                            drop:
+                              - ALL
+                        resources:
+                          requests:
+                            cpu: 10m
+                            memory: 32Mi
+                          limits:
+                            cpu: 100m
+                            memory: 64Mi
+                        volumeMounts:
+                          - name: tmp
+                            mountPath: /tmp
                         env:
                           - name: GRAFANA_USER
                             valueFrom:
@@ -407,6 +470,13 @@ spec:
                             echo "Saved Grafana CI token to Secret $SECRET_NAME."
         prometheus:
           prometheusSpec:
+            resources:
+              requests:
+                cpu: 250m
+                memory: 1Gi
+              limits:
+                cpu: 1500m
+                memory: 3Gi
             additionalArgs:
               - name: "web.enable-otlp-receiver"
                 value: ""
@@ -421,6 +491,9 @@ spec:
                       - alloy.infra.home.arpa
                 tls_config:
                   ca_file: /etc/prometheus/secrets/homelab-ca/homelab-ca.crt
+                relabel_configs:
+                  - target_label: k8s_cluster
+                    replacement: none
               - job_name: gitlab
                 metrics_path: /-/metrics
                 scheme: https
@@ -429,6 +502,9 @@ spec:
                       - gitlab.svc.home.arpa
                 tls_config:
                   ca_file: /etc/prometheus/secrets/homelab-ca/homelab-ca.crt
+                relabel_configs:
+                  - target_label: k8s_cluster
+                    replacement: service
               - job_name: blackbox_http
                 metrics_path: /probe
                 params:
@@ -444,6 +520,8 @@ spec:
                     target_label: instance
                   - target_label: __address__
                     replacement: prometheus-blackbox-exporter.observability.svc.cluster.local:9115
+                  - target_label: k8s_cluster
+                    replacement: service
               - job_name: blackbox_http_homelab
                 metrics_path: /probe
                 params:
@@ -463,6 +541,8 @@ spec:
                     target_label: instance
                   - target_label: __address__
                     replacement: prometheus-blackbox-exporter.observability.svc.cluster.local:9115
+                  - target_label: k8s_cluster
+                    replacement: service
               - job_name: blackbox_http_auth
                 metrics_path: /probe
                 params:
@@ -470,7 +550,7 @@ spec:
                 static_configs:
                   - targets:
                       # Docker Machine
-                      - https://traefik.infra.home.arpa/dashboard/#
+                      - https://traefik.infra.home.arpa/dashboard/
                 relabel_configs:
                   - source_labels: [__address__]
                     target_label: __param_target
@@ -478,6 +558,8 @@ spec:
                     target_label: instance
                   - target_label: __address__
                     replacement: prometheus-blackbox-exporter.observability.svc.cluster.local:9115
+                  - target_label: k8s_cluster
+                    replacement: service
               - job_name: istiod
                 kubernetes_sd_configs:
                   - role: endpoints
@@ -492,6 +574,8 @@ spec:
                       ]
                     action: keep
                     regex: istiod;http-monitoring
+                  - target_label: k8s_cluster
+                    replacement: service
               - job_name: rook-ceph-mgr
                 kubernetes_sd_configs:
                   - role: endpoints
@@ -506,6 +590,8 @@ spec:
                       ]
                     action: keep
                     regex: rook-ceph-mgr;http-metrics
+                  - target_label: k8s_cluster
+                    replacement: service
               - job_name: "envoy-stats"
                 metrics_path: /stats/prometheus
                 kubernetes_sd_configs:
@@ -514,13 +600,13 @@ spec:
                   - source_labels: [__meta_kubernetes_pod_container_port_name]
                     action: keep
                     regex: ".*-envoy-prom"
+                  - target_label: k8s_cluster
+                    replacement: service
             scrapeClasses:
               - default: true
                 name: cluster-label
                 relabelings:
-                  - sourceLabels: [__name__]
-                    regex: (.*)
-                    targetLabel: k8s_cluster
+                  - targetLabel: k8s_cluster
                     replacement: service
                     action: replace
             storageSpec:

@@ -3,6 +3,8 @@ kind: OpenTelemetryCollector
 metadata:
   name: otel-daemonset
   namespace: observability
+  annotations:
+    argocd.argoproj.io/sync-wave: "6"
 spec:
   env:
     - name: K8S_POD_IP
@@ -192,10 +194,10 @@ spec:
           exporters:
             - otlphttp/logs
           processors:
+            - memory_limiter
             - resource
             - k8sattributes
             - transform/determine_log_severity
-            - memory_limiter
             - batch
           receivers:
             - otlp
@@ -204,9 +206,9 @@ spec:
           exporters:
             - otlphttp/metrics
           processors:
+            - memory_limiter
             - resource
             - k8sattributes
-            - memory_limiter
             - batch
           receivers:
             - otlp
@@ -214,9 +216,9 @@ spec:
           exporters:
             - otlp/traces
           processors:
+            - memory_limiter
             - resource
             - k8sattributes
-            - memory_limiter
             - batch
           receivers:
             - otlp

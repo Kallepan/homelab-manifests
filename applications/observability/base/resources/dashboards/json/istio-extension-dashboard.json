@@ -16,6 +16,7 @@
     ]
   },
   "editable": true,
+  "uid": "istio-extension-dashboard",
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
   "links": [],

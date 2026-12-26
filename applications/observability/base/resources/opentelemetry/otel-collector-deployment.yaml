@@ -3,8 +3,11 @@ kind: OpenTelemetryCollector
 metadata:
   name: otel-deployment
   namespace: observability
+  annotations:
+    argocd.argoproj.io/sync-wave: "6"
 spec:
   mode: deployment
+  replicas: 1
 
   env:
     - name: K8S_POD_IP
@@ -38,7 +41,6 @@ spec:
           - name: events
             mode: watch
             group: events.k8s.io
-            interval: 1m
 
     processors:
       memory_limiter:
@@ -54,11 +56,19 @@ spec:
       resource:
         attributes:
           - key: k8s_cluster
-            value: "infrastructure"
+            value: "service"
             action: upsert
           - key: service.name
             value: "kube-events"
             action: upsert
+
+      groupbyattrs:
+        keys:
+          - k8s.namespace.name
+          - k8s.pod.name
+          - k8s.node.name
+          - k8s.job.name
+          - k8s.cronjob.name
 
       transform/events:
         error_mode: ignore
@@ -93,17 +103,18 @@ spec:
           exporters:
             - otlphttp/logs
           processors:
-            - transform/events
-            - resource
             - memory_limiter
+            - transform/events
+            - groupbyattrs
+            - resource
             - batch
           receivers:
             - k8sobjects
 
   resources:
     limits:
-      cpu: 900m
-      memory: 2Gi
+      cpu: 250m
+      memory: 256Mi
     requests:
-      cpu: 450m
-      memory: 1Gi
+      cpu: 50m
+      memory: 128Mi
