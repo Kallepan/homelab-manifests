@@ -1,0 +1,158 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: opensearch-ism-policy-setup
+  namespace: observability
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookSucceeded
+    argocd.argoproj.io/sync-wave: "7"
+spec:
+  activeDeadlineSeconds: 300
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      containers:
+        - name: setup-ism-policy
+          image: curlimages/curl:8.24.0
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 100
+            runAsGroup: 101
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              OS_URL="http://opensearch-cluster-master.observability.svc.cluster.local:9200"
+              POLICY_ID="jaeger-retention"
+
+              echo "Waiting for OpenSearch to be ready..."
+              until curl -sf "$OS_URL/_cluster/health" >/dev/null; do
+                sleep 5
+              done
+
+              cat <<'EOF' > /tmp/policy.json
+              {
+                "policy": {
+                  "description": "Manage daily Jaeger trace indices: warm (read_only + force_merge) at 2d, delete at 15d",
+                  "default_state": "hot",
+                  "ism_template": [
+                    {
+                      "index_patterns": ["jaeger-*"],
+                      "priority": 100
+                    }
+                  ],
+                  "states": [
+                    {
+                      "name": "hot",
+                      "actions": [],
+                      "transitions": [
+                        {
+                          "state_name": "warm",
+                          "conditions": {
+                            "min_index_age": "2d"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "warm",
+                      "actions": [
+                        {
+                          "read_only": {}
+                        },
+                        {
+                          "force_merge": {
+                            "max_num_segments": 1
+                          }
+                        }
+                      ],
+                      "transitions": [
+                        {
+                          "state_name": "delete",
+                          "conditions": {
+                            "min_index_age": "15d"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "name": "delete",
+                      "actions": [
+                        {
+                          "delete": {}
+                        }
+                      ],
+                      "transitions": []
+                    }
+                  ]
+                }
+              }
+              EOF
+
+              GET_CODE=$(curl -s -o /tmp/get_policy.json -w "%{http_code}" "$OS_URL/_plugins/_ism/policies/$POLICY_ID")
+              if [ "$GET_CODE" = "200" ]; then
+                SEQ_NO=$(sed -n 's/.*"_seq_no":\([0-9]*\).*/\1/p' /tmp/get_policy.json | head -1)
+                PRIMARY_TERM=$(sed -n 's/.*"_primary_term":\([0-9]*\).*/\1/p' /tmp/get_policy.json | head -1)
+                if [ -z "$SEQ_NO" ] || [ -z "$PRIMARY_TERM" ]; then
+                  echo "Failed to extract _seq_no or _primary_term from existing policy:"
+                  cat /tmp/get_policy.json
+                  exit 1
+                fi
+                echo "Updating existing ISM policy $POLICY_ID (seq_no=$SEQ_NO, primary_term=$PRIMARY_TERM)..."
+                PUT_CODE=$(curl -s -o /tmp/put_policy.json -w "%{http_code}" \
+                  -X PUT "$OS_URL/_plugins/_ism/policies/$POLICY_ID?if_seq_no=${SEQ_NO}&if_primary_term=${PRIMARY_TERM}" \
+                  -H "Content-Type: application/json" \
+                  --data-binary @/tmp/policy.json)
+              elif [ "$GET_CODE" = "404" ]; then
+                echo "Creating ISM policy $POLICY_ID..."
+                PUT_CODE=$(curl -s -o /tmp/put_policy.json -w "%{http_code}" \
+                  -X PUT "$OS_URL/_plugins/_ism/policies/$POLICY_ID" \
+                  -H "Content-Type: application/json" \
+                  --data-binary @/tmp/policy.json)
+              else
+                echo "Unexpected status checking ISM policy $POLICY_ID: $GET_CODE"
+                cat /tmp/get_policy.json
+                exit 1
+              fi
+
+              if [ "$PUT_CODE" != "200" ] && [ "$PUT_CODE" != "201" ]; then
+                echo "Unexpected status writing ISM policy $POLICY_ID: $PUT_CODE"
+                cat /tmp/put_policy.json
+                exit 1
+              fi
+              echo "ISM policy $POLICY_ID configured."
+
+              echo "Attaching ISM policy $POLICY_ID to existing jaeger-* indices (if any)..."
+              ADD_CODE=$(curl -s -o /tmp/add_policy.json -w "%{http_code}" \
+                -X POST "$OS_URL/_plugins/_ism/add/jaeger-*" \
+                -H "Content-Type: application/json" \
+                -d "{\"policy_id\":\"$POLICY_ID\"}")
+              if [ "$ADD_CODE" != "200" ] && [ "$ADD_CODE" != "404" ]; then
+                echo "Unexpected status attaching ISM policy to jaeger-*: $ADD_CODE"
+                cat /tmp/add_policy.json
+                exit 1
+              fi
+              cat /tmp/add_policy.json || true
+              echo ""
+              echo "Done."

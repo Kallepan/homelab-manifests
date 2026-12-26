@@ -75,12 +75,14 @@ spec:
                   - "severity =~ warning|info"
                 equal:
                   - "namespace"
+                  - "alertname"
               - source_matchers:
                   - "severity = warning"
                 target_matchers:
                   - "severity = info"
                 equal:
                   - "namespace"
+                  - "alertname"
               - source_matchers:
                   - "alertname = InfoInhibitor"
                 target_matchers:
@@ -94,7 +96,7 @@ spec:
               group_wait: 30s
               group_interval: 5m
               repeat_interval: 12h
-              receiver: "mattermost-metrics-receiver"
+              receiver: "null"
               routes:
                 - receiver: "null"
                   matchers:
@@ -113,10 +115,12 @@ spec:
               - name: "mattermost-logging-receiver"
                 slack_configs:
                   - api_url_file: /etc/alertmanager/secrets/alertmanager-mattermost-webhook-url/mattermost-webhook-url
+                    username: "Alertmanager (Loki)"
                     send_resolved: true
               - name: "mattermost-metrics-receiver"
                 slack_configs:
                   - api_url_file: /etc/alertmanager/secrets/alertmanager-mattermost-webhook-url/mattermost-webhook-url
+                    username: "Alertmanager (Prometheus)"
                     send_resolved: true
               - name: "null"
             templates:
@@ -477,6 +481,8 @@ spec:
               limits:
                 cpu: 1500m
                 memory: 3Gi
+            externalLabels:
+              source: prometheus
             additionalArgs:
               - name: "web.enable-otlp-receiver"
                 value: ""

@@ -114,37 +114,6 @@ spec:
             value: "service"
             action: upsert
 
-      transform/determine_log_severity:
-        log_statements:
-          - context: log
-            error_mode: ignore
-            statements:
-              # Log Level Extraction - most specific patterns first
-              # Match klog formats first (e.g., "I0811 05:58:50.252573 ...") - most specific
-              - set(attributes["log_severity"], "FATAL") where IsMatch(body, "^F\\d{4} \\d{2}:\\d{2}:\\d{2}")
-              - set(attributes["log_severity"], "ERROR") where IsMatch(body, "^E\\d{4} \\d{2}:\\d{2}:\\d{2}")
-              - set(attributes["log_severity"], "WARN") where IsMatch(body, "^W\\d{4} \\d{2}:\\d{2}:\\d{2}")
-              - set(attributes["log_severity"], "INFO") where IsMatch(body, "^I\\d{4} \\d{2}:\\d{2}:\\d{2}")
-
-              # Match log_severity=keywords in structured logs (e.g., "log_severity=error") - specific
-              - set(attributes["log_severity"], "FATAL") where IsMatch(body, "(?i)\\blevel=(fatal|critical)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "ERROR") where IsMatch(body, "(?i)\\blevel=(error|err)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "WARN") where IsMatch(body, "(?i)\\blevel=(warn|warning)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "INFO") where IsMatch(body, "(?i)\\blevel=(info|information)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "DEBUG") where IsMatch(body, "(?i)\\blevel=(debug|dbg)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "TRACE") where IsMatch(body, "(?i)\\blevel=trace\\b") and attributes["log_severity"] == nil
-
-              # Match general log_severity keywords in message body (case-insensitive) - less specific
-              - set(attributes["log_severity"], "FATAL") where IsMatch(body, "(?i)\\b(fatal|critical)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "ERROR") where IsMatch(body, "(?i)\\b(error|err)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "WARN") where IsMatch(body, "(?i)\\b(warn|warning)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "INFO") where IsMatch(body, "(?i)\\b(info|information)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "DEBUG") where IsMatch(body, "(?i)\\b(debug|dbg)\\b") and attributes["log_severity"] == nil
-              - set(attributes["log_severity"], "TRACE") where IsMatch(body, "(?i)\\btrace\\b") and attributes["log_severity"] == nil
-
-              # Default to UNKNOWN if no log_severity is detected
-              - set(attributes["log_severity"], "UNKNOWN") where attributes["log_severity"] == nil
-
     exporters:
       otlphttp/logs:
         endpoint: "http://loki-gateway.observability.svc.cluster.local/otlp"
@@ -197,7 +166,6 @@ spec:
             - memory_limiter
             - resource
             - k8sattributes
-            - transform/determine_log_severity
             - batch
           receivers:
             - otlp

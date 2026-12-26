@@ -122,7 +122,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "sum(count_over_time({k8s_namespace_name=~\"$namespace\", k8s_container_name=~\"$container\", k8s_pod_name=~\"$pod_name\", k8s_cluster=~\"$cluster\",log_severity=~\"$log_severity\"} |= \"$query\" [$__interval]))",
+          "expr": "sum(count_over_time({k8s_namespace_name=~\"$namespace\", k8s_container_name=~\"$container\", k8s_pod_name=~\"$pod_name\", k8s_cluster=~\"$cluster\"} | detected_level=~\"$log_severity\" |= \"$query\" [$__interval]))",
           "queryType": "range",
           "refId": "A"
         }
@@ -169,7 +169,7 @@
           },
           "direction": "backward",
           "editorMode": "code",
-          "expr": "{k8s_cluster=~\"$cluster\", k8s_namespace_name=~\"$namespace\", k8s_container_name=~\"$container\", k8s_pod_name=~\"$pod_name\",log_severity=~\"$log_severity\"} |= \"$query\"",
+          "expr": "{k8s_cluster=~\"$cluster\", k8s_namespace_name=~\"$namespace\", k8s_container_name=~\"$container\", k8s_pod_name=~\"$pod_name\"} | detected_level=~\"$log_severity\" |= \"$query\"",
           "queryType": "range",
           "refId": "A"
         }
@@ -316,31 +316,22 @@
         "type": "query"
       },
       {
-        "allValue": "",
+        "allValue": ".*",
         "allowCustomValue": false,
         "current": {
           "text": "All",
-          "value": "$__all"
+          "value": [
+            "$__all"
+          ]
         },
-        "datasource": {
-          "type": "loki",
-          "uid": "loki"
-        },
-        "definition": "",
         "includeAll": true,
         "label": "Log Severity",
+        "multi": true,
         "name": "log_severity",
         "options": [],
-        "query": {
-          "label": "log_severity",
-          "refId": "LokiVariableQueryEditor-VariableQuery",
-          "stream": "",
-          "type": 1
-        },
-        "refresh": 1,
-        "regex": "",
-        "regexApplyTo": "value",
-        "type": "query"
+        "query": "fatal,critical,error,warn,info,debug,trace,unknown",
+        "skipUrlSync": false,
+        "type": "custom"
       }
     ]
   },
