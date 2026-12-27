@@ -10,7 +10,7 @@ metadata:
 spec:
   project: default
   source:
-    chart: argocd
+    path: .
     repoURL: oci://ghcr.io/argoproj/argo-helm/argo-cd
     targetRevision: 10.*.*
     helm:
@@ -150,6 +150,8 @@ spec:
               p, role:backstage, projects, get, *, allow
               g, backstage, role:backstage
         server:
+          ingress:
+            enabled: false
           metrics:
             enabled: true
             serviceMonitor:
@@ -177,8 +179,6 @@ spec:
               enabled: true
               additionalLabels:
                 release: kube-prometheus-stack
-          ingress:
-            enabled: false
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: argocd
