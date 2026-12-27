@@ -6,8 +6,15 @@ metadata:
 spec:
   configuration:
     users:
+      default/password:
+        valueFrom:
+          secretKeyRef:
+            name: sentry-clickhouse-credentials
+            key: password
       default/networks/ip:
-        - 0.0.0.0/0
+        - 127.0.0.1
+        - "::1"
+        - 10.0.0.0/8
     clusters:
       - name: sentry-cluster
         layout:

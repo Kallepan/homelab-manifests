@@ -19,3 +19,17 @@ spec:
           port: 8123
         - protocol: TCP
           port: 9000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: clickhouse-operator
+      ports:
+        - protocol: TCP
+          port: 8123
+    - from:
+        - podSelector:
+            matchLabels:
+              clickhouse.altinity.com/chi: sentry-clickhouse
+      ports:
+        - protocol: TCP
+          port: 9009

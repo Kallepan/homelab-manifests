@@ -39,7 +39,8 @@ spec:
           tcpPort: 9000
           httpPort: 8123
           username: default
-          password: ""
+          existingSecret: sentry-clickhouse-credentials
+          existingSecretKey: password
           database: default
           singleNode: true
           clusterName: sentry-cluster
