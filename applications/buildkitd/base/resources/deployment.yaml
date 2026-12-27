@@ -17,6 +17,7 @@ spec:
       labels:
         app: buildkitd
     spec:
+      automountServiceAccountToken: false
       terminationGracePeriodSeconds: 60
       securityContext:
         fsGroup: 1000
@@ -70,6 +71,8 @@ spec:
             runAsNonRoot: true
             allowPrivilegeEscalation: true
             capabilities:
+              drop:
+                - ALL
               add:
                 - SETUID
                 - SETGID
