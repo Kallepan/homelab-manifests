@@ -10,6 +10,20 @@ spec:
   schedule: "0 22 * * *"
   image: ghcr.io/renovatebot/renovate:45.51.1
   parallelism: 3
+  securityContext:
+    pod:
+      runAsNonRoot: true
+      seccompProfile:
+        type: RuntimeDefault
+    container:
+      runAsNonRoot: true
+      allowPrivilegeEscalation: false
+      privileged: false
+      seccompProfile:
+        type: RuntimeDefault
+      capabilities:
+        drop:
+          - ALL
   secretRef: renovate-forgejo-credentials
   access:
     adminGroups:

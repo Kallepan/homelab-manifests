@@ -11,8 +11,10 @@ data:
       repositoryCache: 'enabled',
       optimizeForDisabled: true,
 
-      allowCustomCrateGitRegistries: true,
-      allowScripts: true,
+      allowCustomCrateGitRegistries: false,
+      allowScripts: false,
+      allowPlugins: false,
+      exposeAllEnv: false,
 
       prConcurrentLimit: 10,
       prHourlyLimit: 5,
