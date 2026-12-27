@@ -20,6 +20,6 @@ spec:
       backendRefs:
         - group: ''
           kind: Service
-          name: sentry-web
-          port: 9000
+          name: sentry-nginx
+          port: 80
           weight: 1
