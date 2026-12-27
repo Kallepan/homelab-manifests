@@ -12,7 +12,7 @@ spec:
   source:
     chart: renovate-operator
     repoURL: https://helm.mogenius.com/public
-    targetRevision: 7.*
+    targetRevision: "7.2.0"
     helm:
       releaseName: renovate-operator
       valuesObject:

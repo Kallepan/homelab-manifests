@@ -120,15 +120,13 @@
   "argocd": {
     "managerFilePatterns": [
       "applications/**/*.yaml",
-      "applications/**/*.yml",
-      "!applications/networking/base/resources/gateway-api.yaml"
+      "applications/**/*.yml"
     ]
   },
   "kubernetes": {
     "managerFilePatterns": [
       "applications/**/*.yaml",
-      "applications/**/*.yml",
-      "!applications/networking/base/resources/gateway-api.yaml"
+      "applications/**/*.yml"
     ]
   },
   "pre-commit": {

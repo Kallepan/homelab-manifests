@@ -12,7 +12,7 @@ spec:
   source:
     chart: mattermost-operator
     repoURL: https://helm.mattermost.com
-    targetRevision: "1.*.*"
+    targetRevision: "1.0.5"
     helm:
       releaseName: mattermost-operator
       valuesObject: {}
