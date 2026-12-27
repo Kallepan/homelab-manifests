@@ -65,6 +65,20 @@
     },
     {
       "customType": "regex",
+      "description": "Update the Mattermost image version managed by the Mattermost operator",
+      "managerFilePatterns": [
+        "/^applications/mattermost/base/resources/mattermost\\.yaml$/"
+      ],
+      "matchStringsStrategy": "combination",
+      "matchStrings": [
+        "(?m)^  image:\\s*[\"']?(?<depName>[^\\s\"':]+)[\"']?\\s*$",
+        "(?m)^  version:\\s*[\"']?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?\\s*$"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
       "description": "Update the Gateway API bundle version",
       "managerFilePatterns": [
         "/^applications/networking/base/resources/gateway-api\\.yaml$/"
