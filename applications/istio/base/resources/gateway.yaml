@@ -4,6 +4,9 @@ kind: Gateway
 metadata:
   name: istio-gateway
   namespace: istio-system
+  annotations:
+    argocd.argoproj.io/sync-wave: "5"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   gatewayClassName: istio
   listeners: []
