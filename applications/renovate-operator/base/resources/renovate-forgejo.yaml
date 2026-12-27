@@ -5,6 +5,7 @@ metadata:
   namespace: renovate-operator
   annotations:
     argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   schedule: "0 22 * * *"
   image: ghcr.io/renovatebot/renovate:45.51.1
