@@ -111,7 +111,7 @@ spec:
       namespace: istio-system
       sectionName: https-gitlab-pages
   hostnames:
-    - "*.pages.svc.home.arpa"
+    - "*.pages.home.arpa"
   rules:
     - matches:
         - path:

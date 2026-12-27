@@ -16,5 +16,5 @@ spec:
     - "gitlab.svc.home.arpa"
     - "kas.svc.home.arpa"
     - "registry.svc.home.arpa"
-    - "*.pages.svc.home.arpa"
-    - "pages.svc.home.arpa"
+    - "*.pages.home.arpa"
+    - "pages.home.arpa"

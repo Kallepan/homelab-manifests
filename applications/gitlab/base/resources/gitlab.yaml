@@ -223,7 +223,8 @@ spec:
           https: true
           kas: {}
           minio: {}
-          pages: {}
+          pages:
+            name: pages.home.arpa
           registry: {}
           smartcard: {}
           ssh: ~

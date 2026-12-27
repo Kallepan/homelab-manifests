@@ -126,7 +126,7 @@ spec:
     - name: https-gitlab-pages
       protocol: HTTPS
       port: 443
-      hostname: "*.pages.svc.home.arpa"
+      hostname: "*.pages.home.arpa"
       allowedRoutes:
         namespaces:
           from: Selector
