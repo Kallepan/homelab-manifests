@@ -5,6 +5,7 @@ metadata:
   labels:
     name: observability
     app: observability
+    homelab-ca: "true"
     pod-security.kubernetes.io/enforce: privileged
     pod-security.kubernetes.io/warn: baseline
     pod-security.kubernetes.io/audit: baseline

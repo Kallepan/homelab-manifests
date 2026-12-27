@@ -4,6 +4,7 @@ metadata:
   name: argo-workflows
   labels:
     name: argo-workflows
+    homelab-ca: "true"
 ---
 apiVersion: v1
 kind: Namespace
@@ -11,3 +12,4 @@ metadata:
   name: workflows
   labels:
     name: workflows
+    homelab-ca: "true"

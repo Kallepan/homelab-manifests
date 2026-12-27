@@ -3,3 +3,4 @@ kind: Kustomization
 
 resources:
   - ./resources/cluster-secret-store.yaml
+  - ./resources/cluster-external-secret.yaml

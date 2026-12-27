@@ -5,3 +5,4 @@ metadata:
   labels:
     name: renovate-operator
     app: renovate-operator
+    homelab-ca: "true"

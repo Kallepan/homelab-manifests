@@ -6,3 +6,4 @@ metadata:
     argocd.argoproj.io/sync-wave: "0"
   labels:
     name: gitlab
+    homelab-ca: "true"

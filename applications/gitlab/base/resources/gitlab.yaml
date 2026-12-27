@@ -195,7 +195,7 @@ spec:
           customCAs:
             - secret: homelab-ca
               keys:
-                - gitlab.svc.home.arpa.crt
+                - homelab-ca.crt
         edition: ee
         gitaly:
           enabled: true

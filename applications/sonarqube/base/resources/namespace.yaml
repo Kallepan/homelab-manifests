@@ -4,6 +4,7 @@ metadata:
   name: sonarqube
   labels:
     app: sonarqube
+    homelab-ca: "true"
     pod-security.kubernetes.io/audit: privileged
     pod-security.kubernetes.io/enforce: privileged
     pod-security.kubernetes.io/warn: privileged

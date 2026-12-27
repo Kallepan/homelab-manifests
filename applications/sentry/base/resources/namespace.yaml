@@ -4,3 +4,4 @@ metadata:
   name: sentry
   labels:
     name: sentry
+    homelab-ca: "true"

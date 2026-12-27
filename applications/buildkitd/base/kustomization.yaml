@@ -13,4 +13,3 @@ resources:
   - ./resources/service.yaml
   - ./resources/network-policy.yaml
   - ./resources/ca-bundle.yaml
-  - ./resources/external-secret.yaml

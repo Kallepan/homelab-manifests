@@ -4,3 +4,4 @@ metadata:
   name: backstage
   labels:
     name: backstage
+    homelab-ca: "true"

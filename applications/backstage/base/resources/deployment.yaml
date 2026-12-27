@@ -29,7 +29,7 @@ spec:
           imagePullPolicy: Always
           env:
             - name: NODE_EXTRA_CA_CERTS
-              value: /usr/local/share/ca-certificates/self-signed-ca.crt
+              value: /usr/local/share/ca-certificates/homelab-ca.crt
             - name: ARGOCD_SERVER_URL
               valueFrom:
                 configMapKeyRef:
@@ -64,8 +64,8 @@ spec:
               subPath: app-config.yaml
               readOnly: true
             - name: homelab-ca
-              mountPath: /usr/local/share/ca-certificates/self-signed-ca.crt
-              subPath: self-signed-ca.crt
+              mountPath: /usr/local/share/ca-certificates/homelab-ca.crt
+              subPath: homelab-ca.crt
               readOnly: true
           ports:
             - name: http

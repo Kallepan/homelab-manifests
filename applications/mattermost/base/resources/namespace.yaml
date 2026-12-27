@@ -4,3 +4,4 @@ metadata:
   name: mattermost
   labels:
     name: mattermost
+    homelab-ca: "true"
