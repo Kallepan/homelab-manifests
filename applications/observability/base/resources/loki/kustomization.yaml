@@ -4,3 +4,4 @@ resources:
   - application.yaml
   - certificate.yaml
   - http-route.yaml
+  - rules-configmap.yaml

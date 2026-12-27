@@ -24,9 +24,13 @@ spec:
                 name: loki-secrets
 
         chunksCache:
-          allocatedMemory: 512
+          enabled: false
         resultsCache:
-          allocatedMemory: 256
+          enabled: false
+        lokiCanary:
+          enabled: false
+        test:
+          enabled: false
 
         loki:
           auth_enabled: false
@@ -48,7 +52,7 @@ spec:
             storage:
               type: local
               local:
-                directory: /etc/loki/rules
+                directory: /rules
             rule_path: /tmp/loki/scratch
             ring:
               kvstore:
@@ -105,10 +109,29 @@ spec:
         minio:
           enabled: false
 
-        deploymentMode: Distributed
+        deploymentMode: SingleBinary
 
         singleBinary:
-          replicas: 0
+          replicas: 1
+          persistence:
+            enabled: true
+            size: 10Gi
+            storageClass: ceph-block
+          resources:
+            requests:
+              cpu: 200m
+              memory: 512Mi
+            limits:
+              cpu: 1500m
+              memory: 2Gi
+          extraVolumes:
+            - name: homelab-ca
+              secret:
+                secretName: homelab-ca
+          extraVolumeMounts:
+            - name: homelab-ca
+              mountPath: /etc/loki/certs
+              readOnly: true
 
         gateway:
           enabled: true
@@ -122,102 +145,19 @@ spec:
               memory: 128Mi
 
         ingester:
-          replicas: 1
-          zoneAwareReplication:
-            enabled: false
-          resources:
-            requests:
-              cpu: 100m
-              memory: 512Mi
-            limits:
-              cpu: 1000m
-              memory: 1Gi
-          extraVolumes:
-            - name: homelab-ca
-              secret:
-                secretName: homelab-ca
-          extraVolumeMounts:
-            - name: homelab-ca
-              mountPath: /etc/loki/certs
-              readOnly: true
+          replicas: 0
         distributor:
-          replicas: 1
-          resources:
-            requests:
-              cpu: 50m
-              memory: 128Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
+          replicas: 0
         querier:
-          replicas: 1
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-            limits:
-              cpu: 1000m
-              memory: 1Gi
-          extraVolumes:
-            - name: homelab-ca
-              secret:
-                secretName: homelab-ca
-          extraVolumeMounts:
-            - name: homelab-ca
-              mountPath: /etc/loki/certs
-              readOnly: true
+          replicas: 0
         queryFrontend:
-          replicas: 1
-          resources:
-            requests:
-              cpu: 50m
-              memory: 128Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
+          replicas: 0
         queryScheduler:
-          replicas: 1
-          resources:
-            requests:
-              cpu: 50m
-              memory: 128Mi
-            limits:
-              cpu: 250m
-              memory: 256Mi
+          replicas: 0
         compactor:
-          replicas: 1
-          resources:
-            requests:
-              cpu: 50m
-              memory: 128Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
-          extraVolumes:
-            - name: homelab-ca
-              secret:
-                secretName: homelab-ca
-          extraVolumeMounts:
-            - name: homelab-ca
-              mountPath: /etc/loki/certs
-              readOnly: true
+          replicas: 0
         indexGateway:
-          replicas: 1
-          resources:
-            requests:
-              cpu: 50m
-              memory: 256Mi
-            limits:
-              cpu: 500m
-              memory: 512Mi
-          extraVolumes:
-            - name: homelab-ca
-              secret:
-                secretName: homelab-ca
-          extraVolumeMounts:
-            - name: homelab-ca
-              mountPath: /etc/loki/certs
-              readOnly: true
+          replicas: 0
 
         bloomPlanner:
           replicas: 0
@@ -235,161 +175,21 @@ spec:
 
         ruler:
           enabled: true
-          replicas: 1
+          replicas: 0
+
+        sidecar:
           resources:
             requests:
-              cpu: 50m
-              memory: 128Mi
+              cpu: 25m
+              memory: 64Mi
             limits:
-              cpu: 500m
-              memory: 512Mi
-          extraVolumes:
-            - name: homelab-ca
-              secret:
-                secretName: homelab-ca
-          extraVolumeMounts:
-            - name: homelab-ca
-              mountPath: /etc/loki/certs
-              readOnly: true
-
-          directories:
-            fake:
-              # Enable this to test the rule files
-              # test.yaml: |
-              #   groups:
-              #     - name: should_fire
-              #       rules:
-              #         - alert: HighPercentageError
-              #           expr: |
-              #             sum(rate({k8s_container_name=~".+"} |= "error" [5m])) by (k8s_container_name)
-              #               /
-              #             sum(rate({k8s_container_name=~".+"}[5m])) by (k8s_container_name)
-              #               > 0.05
-              #           for: 10m
-              #           labels:
-              #               severity: critical
-              #           annotations:
-              #               summary: High request latency
-              high_warn_rate.yaml: |
-                groups:
-                  - name: high_warn_rate
-                    rules:
-                      - alert: HighPercentageWarn
-                        expr: |
-                          sum(rate({k8s_container_name=~".+", k8s_pod_name!~"loki-ruler-.*"} != "rest/warnings.go" | detected_level="warn" [5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
-                            /
-                          sum(rate({k8s_container_name=~".+", k8s_pod_name!~"loki-ruler-.*"}[5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
-                            > 0.10
-                        for: 10m
-                        labels:
-                          severity: warning
-                          namespace: "{{ $labels.k8s_namespace_name }}"
-                          pod: "{{ $labels.k8s_pod_name }}"
-                          cluster: "{{ $labels.k8s_cluster }}"
-                          source: "loki"
-                        annotations:
-                          summary: High percentage of warn logs detected in {{ $labels.k8s_pod_name }}.
-                          description: "{{ $labels.k8s_pod_name }} in {{ $labels.k8s_namespace_name }} has a warning rate above 10% over the last 10 minutes."
-              high_error_rate.yaml: |
-                groups:
-                  - name: high_error_rate
-                    rules:
-                      - alert: HighPercentageError
-                        expr: |
-                          sum(rate({k8s_container_name=~".+", k8s_pod_name!~".+-postgresql-\\d+", k8s_namespace_name!="observability"} |= "error" [5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
-                            /
-                          sum(rate({k8s_container_name=~".+", k8s_pod_name!~".+-postgresql-\\d+", k8s_namespace_name!="observability"}[5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
-                            > 0.10
-                        for: 10m
-                        labels:
-                          severity: critical
-                          namespace: "{{ $labels.k8s_namespace_name }}"
-                          pod: "{{ $labels.k8s_pod_name }}"
-                          cluster: "{{ $labels.k8s_cluster }}"
-                          source: "loki"
-                        annotations:
-                          summary: High percentage of error logs detected in {{ $labels.k8s_pod_name }}.
-                          description: "{{ $labels.k8s_pod_name }} in {{ $labels.k8s_namespace_name }} has an error rate above 10% over the last 10 minutes."
-                  - name: high_error_rate_postgres
-                    rules:
-                      - alert: HighPercentagePostgresError
-                        expr: |
-                          sum(rate({k8s_container_name=~".+", k8s_pod_name=~".+-postgresql-\\d+"} |~ "\"level\":\"error\"" [5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
-                            /
-                          sum(rate({k8s_container_name=~".+", k8s_pod_name=~".+-postgresql-\\d+"}[5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
-                            > 0.10
-                        for: 10m
-                        labels:
-                          severity: critical
-                          namespace: "{{ $labels.k8s_namespace_name }}"
-                          pod: "{{ $labels.k8s_pod_name }}"
-                          cluster: "{{ $labels.k8s_cluster }}"
-                          source: "loki"
-                        annotations:
-                          summary: High percentage of error logs detected in {{ $labels.k8s_pod_name }}.
-                          description: "{{ $labels.k8s_pod_name }} in {{ $labels.k8s_namespace_name }} has an error rate above 10% over the last 10 minutes."
-              unauthorized_access_attempts.yaml: |
-                groups:
-                  - name: UnauthorizedAccessAttempts
-                    rules:
-                      - alert: UnauthorizedAccessAttempts
-                        expr: |
-                          sum by (k8s_cluster, k8s_namespace_name, k8s_pod_name, k8s_container_name) (
-                            count_over_time({k8s_container_name=~".+", k8s_pod_name!~"loki-ruler-.*"} |= `unauthorized` or `failed login` or `invalid credentials` [5m])
-                          ) > 2
-                        for: 1m
-                        labels:
-                          severity: critical
-                          namespace: "{{ $labels.k8s_namespace_name }}"
-                          pod: "{{ $labels.k8s_pod_name }}"
-                          cluster: "{{ $labels.k8s_cluster }}"
-                          source: "loki"
-                        annotations:
-                          summary: Unauthorized access attempts detected in {{ $labels.k8s_container_name }}
-                          description: More than 2 unauthorized access attempts in the last 5 minutes.
-              fatal_logs.yaml: |
-                groups:
-                  - name: fatal_logs
-                    rules:
-                      - alert: FatalLogDetected
-                        expr: |
-                          sum by (k8s_cluster, k8s_namespace_name, k8s_pod_name) (
-                            count_over_time({k8s_container_name=~".+"} | detected_level=~"fatal|critical" [5m])
-                          ) > 0
-                        for: 1m
-                        labels:
-                          severity: critical
-                          namespace: "{{ $labels.k8s_namespace_name }}"
-                          pod: "{{ $labels.k8s_pod_name }}"
-                          cluster: "{{ $labels.k8s_cluster }}"
-                          source: "loki"
-                        annotations:
-                          summary: Fatal log detected in {{ $labels.k8s_pod_name }}.
-                          description: "A fatal log entry was emitted by {{ $labels.k8s_pod_name }} in {{ $labels.k8s_namespace_name }} within the last 5 minutes."
-              postgres_backup_failures.yaml: |
-                groups:
-                  - name: postgres_backup_failures
-                    rules:
-                      - alert: PostgresBackupFailure
-                        expr: |
-                          sum by (k8s_cluster, k8s_namespace_name, k8s_pod_name) (
-                            count_over_time(
-                              {k8s_container_name=~".+", k8s_pod_name=~".+-postgresql-\\d+"}
-                                |~ "(?i)(backup|barman|wal)"
-                                | detected_level=~"error|fatal|critical"
-                                [15m]
-                            )
-                          ) > 0
-                        for: 1m
-                        labels:
-                          severity: critical
-                          namespace: "{{ $labels.k8s_namespace_name }}"
-                          pod: "{{ $labels.k8s_pod_name }}"
-                          cluster: "{{ $labels.k8s_cluster }}"
-                          source: "loki"
-                        annotations:
-                          summary: PostgreSQL backup failure detected in {{ $labels.k8s_pod_name }}.
-                          description: "A backup or WAL archival failure was logged by {{ $labels.k8s_pod_name }} in {{ $labels.k8s_namespace_name }} within the last 15 minutes."
+              cpu: 100m
+              memory: 128Mi
+          rules:
+            enabled: true
+            label: loki_rule
+            labelValue: "1"
+            folder: /rules/fake
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: observability
