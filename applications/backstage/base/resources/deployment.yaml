@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: backstage
   namespace: backstage
+  annotations:
+    reloader.stakater.com/auto: "true"
   labels:
     app.kubernetes.io/name: backstage
 spec:
