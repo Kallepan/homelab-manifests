@@ -41,6 +41,10 @@ data:
           description: Traefik dashboard for Docker.
           href: https://traefik.infra.home.arpa/dashboard/#/
           icon: traefik.png
+      - Antigravity:
+          description: Antigravity for HomeLab.
+          href: https://agy.infra.home.arpa/
+          icon: mdi-robot
     - Development & DevOps:
       - GitLab:
           description: Fully integrated software development platform.

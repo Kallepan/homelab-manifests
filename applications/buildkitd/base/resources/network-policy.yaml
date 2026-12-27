@@ -12,12 +12,8 @@ spec:
   ingress:
     - from:
         - namespaceSelector:
-            matchExpressions:
-              - key: kubernetes.io/metadata.name
-                operator: In
-                values:
-                  - gitlab-runner
-                  - gitlab-runner-act
+            matchLabels:
+              kubernetes.io/metadata.name: gitlab-runner
       ports:
         - protocol: TCP
           port: 1234

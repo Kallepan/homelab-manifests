@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - application.yaml
   - ism-policy-job.yaml
+  - network-policy.yaml

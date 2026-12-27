@@ -13,9 +13,5 @@ spec:
     configMap:
       key: ca.crt
     namespaceSelector:
-      matchExpressions:
-        - key: kubernetes.io/metadata.name
-          operator: In
-          values:
-            - gitlab-runner
-            - gitlab-runner-act
+      matchLabels:
+        kubernetes.io/metadata.name: gitlab-runner
