@@ -276,9 +276,9 @@ spec:
                     rules:
                       - alert: HighPercentageWarn
                         expr: |
-                          sum(rate({k8s_container_name=~".+"} |= "warn" or "warning" [5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
+                          sum(rate({k8s_container_name=~".+", k8s_pod_name!~"loki-ruler-.*"} != "rest/warnings.go" | detected_level="warn" [5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
                             /
-                          sum(rate({k8s_container_name=~".+"}[5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
+                          sum(rate({k8s_container_name=~".+", k8s_pod_name!~"loki-ruler-.*"}[5m])) by (k8s_cluster, k8s_namespace_name, k8s_pod_name)
                             > 0.10
                         for: 10m
                         labels:
@@ -335,7 +335,7 @@ spec:
                       - alert: UnauthorizedAccessAttempts
                         expr: |
                           sum by (k8s_cluster, k8s_namespace_name, k8s_pod_name, k8s_container_name) (
-                            count_over_time({k8s_container_name=~".+"} |= `unauthorized` or `failed login` or `invalid credentials` [5m])
+                            count_over_time({k8s_container_name=~".+", k8s_pod_name!~"loki-ruler-.*"} |= `unauthorized` or `failed login` or `invalid credentials` [5m])
                           ) > 2
                         for: 1m
                         labels:
@@ -375,7 +375,8 @@ spec:
                           sum by (k8s_cluster, k8s_namespace_name, k8s_pod_name) (
                             count_over_time(
                               {k8s_container_name=~".+", k8s_pod_name=~".+-postgresql-\\d+"}
-                                |~ "(?i)((backup|barman|wal).*(fail|error|unable|cannot|could not))|((fail|error|unable|cannot|could not).*(backup|barman|wal))"
+                                |~ "(?i)(backup|barman|wal)"
+                                | detected_level=~"error|fatal|critical"
                                 [15m]
                             )
                           ) > 0
