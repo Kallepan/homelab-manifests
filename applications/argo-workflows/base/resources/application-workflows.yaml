@@ -28,9 +28,12 @@ spec:
                 secretKeySecret:
                   name: argo-workflows-s3-credentials
                   key: secretKey
+                caSecret:
+                  name: homelab-ca
+                  key: ca.crt
                 bucket: argo-workflows
                 endpoint: s3.storage.home.arpa
-                insecure: true # Self-signed certificate
+                insecure: false
                 region: eu-west-1
         workflow:
           serviceAccount:
