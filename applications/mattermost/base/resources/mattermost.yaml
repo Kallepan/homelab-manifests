@@ -6,7 +6,7 @@ metadata:
 spec:
   replicas: 1
   image: mattermost/mattermost-team-edition
-  version: "10.11.27"
+  version: "11.7.18"
   ingress:
     enabled: false
   mattermostEnv:
