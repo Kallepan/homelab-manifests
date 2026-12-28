@@ -4,7 +4,7 @@ metadata:
   name: mattermost-postgresql-backup
   namespace: mattermost
 spec:
-  schedule: "0 0 1 * * *"
+  schedule: "0 15 2 * * *"
   backupOwnerReference: self
   cluster:
     name: mattermost-postgresql

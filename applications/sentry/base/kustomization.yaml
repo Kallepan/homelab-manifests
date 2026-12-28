@@ -8,6 +8,7 @@ resources:
   - ./resources/external-secret.yaml
   - ./resources/cluster.yaml
   - ./resources/scheduled-backup.yaml
+  - ./resources/pod-monitor.yaml
   - ./resources/kafka.yaml
   - ./resources/kafka-user.yaml
   - ./resources/clickhouse.yaml

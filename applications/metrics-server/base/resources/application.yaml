@@ -16,8 +16,7 @@ spec:
     helm:
       releaseName: metrics-server
       valuesObject:
-        args:
-          - --kubelet-insecure-tls
+        args: []
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: kube-system

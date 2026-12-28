@@ -7,7 +7,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "3"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  schedule: "0 0 1 * * *"
+  schedule: "0 30 1 * * *"
   backupOwnerReference: self
   cluster:
     name: gitlab-postgresql
@@ -21,7 +21,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "3"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  schedule: "0 0 1 * * *"
+  schedule: "0 45 1 * * *"
   backupOwnerReference: self
   cluster:
     name: gitlab-registry-postgresql

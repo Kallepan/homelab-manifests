@@ -4,7 +4,7 @@ metadata:
   name: sonarqube-postgresql-backup
   namespace: sonarqube
 spec:
-  schedule: "0 0 1 * * *"
+  schedule: "0 45 2 * * *"
   backupOwnerReference: self
   cluster:
     name: sonarqube-postgresql

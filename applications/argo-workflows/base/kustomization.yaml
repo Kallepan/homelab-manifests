@@ -9,5 +9,6 @@ resources:
   - ./resources/external-secret.yaml
   - ./resources/http-route.yaml
   - ./resources/namespace.yaml
+  - ./resources/pod-monitor.yaml
   - ./resources/rbac.yaml
   - ./resources/scheduled-backup.yaml

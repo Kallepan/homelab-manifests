@@ -4,7 +4,7 @@ metadata:
   name: keycloak-postgresql-backup
   namespace: keycloak
 spec:
-  schedule: "0 0 1 * * *"
+  schedule: "0 0 2 * * *"
   backupOwnerReference: self
   cluster:
     name: keycloak-postgresql

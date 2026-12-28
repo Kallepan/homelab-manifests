@@ -79,19 +79,6 @@
     },
     {
       "customType": "regex",
-      "description": "Update the Gateway API bundle version",
-      "managerFilePatterns": [
-        "/^applications/networking/base/resources/gateway-api\\.yaml$/"
-      ],
-      "matchStrings": [
-        "gateway\\.networking\\.k8s\\.io/bundle-version:\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)"
-      ],
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "kubernetes-sigs/gateway-api",
-      "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
       "description": "Update the Renovate CLI version used to validate the configuration",
       "managerFilePatterns": [
         "/^\\.github/workflows/renovate\\.yml$/"
