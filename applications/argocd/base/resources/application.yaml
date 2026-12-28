@@ -10,8 +10,8 @@ metadata:
 spec:
   project: default
   source:
-    path: argo-cd
-    repoURL: oci://ghcr.io/argoproj/argo-helm
+    path: .
+    repoURL: oci://ghcr.io/argoproj/argo-helm/argo-cd
     targetRevision: "10.20.14"
     helm:
       releaseName: argocd
