@@ -1,0 +1,133 @@
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: gitlab-runner-manager
+  namespace: gitlab-runner
+spec:
+  endpointSelector:
+    matchLabels:
+      app: gitlab-runner
+  ingress:
+    # Prometheus metrics scraping
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: observability
+      toPorts:
+        - ports:
+            - port: "9252"
+              protocol: TCP
+  egress:
+    # Kubernetes API server
+    - toEntities:
+        - kube-apiserver
+    # Cluster DNS
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
+              protocol: TCP
+    # In-cluster GitLab via Istio Gateway (post-DNAT pods)
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: istio-system
+            gateway.networking.k8s.io/gateway-name: istio-gateway
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "8443"
+              protocol: TCP
+    # Istio Gateway LoadBalancer IP (gitlab.svc.home.arpa)
+    - toCIDR:
+        - 10.10.20.20/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+            - port: "8443"
+              protocol: TCP
+    # Homelab S3 cache (s3.storage.home.arpa)
+    - toCIDR:
+        - 10.10.30.11/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: gitlab-runner-jobs
+  namespace: gitlab-runner-jobs
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    # Cluster DNS
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # BuildKit daemon
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: buildkitd
+          podSelector:
+            matchLabels:
+              app: buildkitd
+      ports:
+        - protocol: TCP
+          port: 1234
+    # In-cluster GitLab & Registry via Istio Gateway (post-DNAT pods + LB IP 10.10.20.20)
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
+          podSelector:
+            matchLabels:
+              gateway.networking.k8s.io/gateway-name: istio-gateway
+        - ipBlock:
+            cidr: 10.10.20.20/32
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 8443
+    # Homelab S3 cache (s3.storage.home.arpa)
+    - to:
+        - ipBlock:
+            cidr: 10.10.30.11/32
+      ports:
+        - protocol: TCP
+          port: 443
+    # Public internet (block cluster/LAN private CIDRs)
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 169.254.0.0/16
+              - 100.64.0.0/10
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 443

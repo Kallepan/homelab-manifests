@@ -8,14 +8,16 @@ spec:
     matchLabels:
       app: buildkitd
   ingress:
+    # GitLab Runner CI job pods
     - fromEndpoints:
         - matchLabels:
-            k8s:io.kubernetes.pod.namespace: gitlab-runner
+            k8s:io.kubernetes.pod.namespace: gitlab-runner-jobs
       toPorts:
         - ports:
             - port: "1234"
               protocol: TCP
   egress:
+    # Cluster DNS
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kube-system
@@ -26,6 +28,7 @@ spec:
               protocol: UDP
             - port: "53"
               protocol: TCP
+    # In-cluster registry via Istio Gateway
     - toEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: istio-system
@@ -36,6 +39,7 @@ spec:
               protocol: TCP
             - port: "8443"
               protocol: TCP
+    # Public internet registries (block cluster/LAN private CIDRs)
     - toCIDRSet:
         - cidr: 0.0.0.0/0
           except:
