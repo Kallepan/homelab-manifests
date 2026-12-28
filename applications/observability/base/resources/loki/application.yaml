@@ -16,13 +16,6 @@ spec:
     helm:
       releaseName: loki
       valuesObject:
-        global:
-          extraArgs:
-            - -config.expand-env=true
-          extraEnvFrom:
-            - secretRef:
-                name: loki-secrets
-
         chunksCache:
           enabled: false
         resultsCache:
@@ -113,6 +106,11 @@ spec:
 
         singleBinary:
           replicas: 1
+          extraArgs:
+            - -config.expand-env=true
+          extraEnvFrom:
+            - secretRef:
+                name: loki-secrets
           persistence:
             enabled: true
             size: 10Gi
