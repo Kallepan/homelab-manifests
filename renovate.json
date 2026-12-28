@@ -79,6 +79,43 @@
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "jetify-com/devbox",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update Renovate image version in RenovateJob manifests",
+      "managerFilePatterns": [
+        "/^applications/renovate-operator/base/resources/renovate-.*\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "(?m)^  image:\\s*[\"']?(?<depName>[^\\s\"':]+):(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?\\s*$"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update Strimzi Kafka cluster version",
+      "managerFilePatterns": [
+        "/^applications/.+/base/resources/kafka\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "(?m)^spec:\\s*\\n\\s+kafka:\\s*\\n\\s+version:\\s*[\"']?(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?\\s*$"
+      ],
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "apache/kafka",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update container images embedded in kube-prometheus-stack Helm valuesObject",
+      "managerFilePatterns": [
+        "/^applications/observability/base/resources/kube-prometheus-stack/application\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "(?m)^\\s+image:\\s*[\"']?(?<depName>[a-z0-9./_-]+/[a-z0-9._-]+):(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?\\s*$"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "semver"
     }
   ],
   "argocd": {
@@ -111,6 +148,16 @@
       "matchPackageNames": [
         "registry.svc.home.arpa/{/,}**"
       ]
+    },
+    {
+      "description": "Use date-SHA regex versioning for it-tools",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/corentinth/it-tools"
+      ],
+      "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{2})\\.(?<patch>\\d{2})-[0-9a-f]+$"
     }
   ],
   "ignorePaths": [

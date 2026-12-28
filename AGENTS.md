@@ -29,3 +29,13 @@ applications/cert-manager/overlays/service`).
   - `spec.podMetricsEndpoints: [{ port: metrics }]`
   - `spec.selector.matchLabels` matching `cnpg.io/cluster: <cluster-name>` and `cnpg.io/podRole: instance`
 - Stagger `ScheduledBackup` schedules relative to existing backups so they do not run simultaneously.
+
+# Renovate / Dependency Tracking
+
+Whenever adding or updating container images, Helm charts, operator-managed versions, or remote URLs/binaries, check `renovate.json` to ensure Renovate tracks them:
+
+- Pin ArgoCD Helm chart `targetRevision` values explicitly so the `argocd` manager tracks them.
+- Standard Kubernetes workloads (`Deployment`, `DaemonSet`, `StatefulSet`, `Job`, `CronJob`) under `applications/**/*.yaml` are picked up by the `kubernetes` manager, whereas images embedded in ArgoCD `Application` `valuesObject` blocks or custom CRDs (e.g., `RenovateJob.spec.image`, `Kafka.spec.kafka.version`, `GitLab.spec.chart.version`, `Mattermost.spec.version`) require a `customManagers` regex in `renovate.json`.
+- Images using non-semver tags (such as date-SHA tags like `YYYY.MM.DD-<sha>`) require a `packageRules` `versioning` override in `renovate.json`.
+- Remote URLs in `kustomization.yaml` (raw GitHub files or release downloads) must carry a `# renovate: datasource=... depName=... versioning=...` comment matching the `customManagers` regexes in `renovate.json`.
+- When deleting or refactoring manifests or workflows, remove any `customManagers` regexes in `renovate.json` that no longer match files in the repository.
