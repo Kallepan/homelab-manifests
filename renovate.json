@@ -16,16 +16,6 @@
     },
     {
       "customType": "regex",
-      "description": "Update GitHub remote Kustomize resources",
-      "managerFilePatterns": [
-        "/(^|/)kustomization\\.ya?ml$/"
-      ],
-      "matchStrings": [
-        "#\\s*renovate:\\s*datasource=(?<datasource>[a-z-]+?) depName=(?<depName>[^\\s]+?)(?: versioning=(?<versioning>[a-z-]+?))?\\s*\\n\\s*-\\s*https?://github\\.com/[^/]+/[^/]+//[^?]+\\?ref=(?<currentValue>v?[^\\s]+)"
-      ]
-    },
-    {
-      "customType": "regex",
       "description": "Update GitHub release download URLs in Kustomize manifests",
       "managerFilePatterns": [
         "/(^|/)kustomization\\.ya?ml$/"
@@ -76,19 +66,6 @@
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "description": "Update the Renovate CLI version used to validate the configuration",
-      "managerFilePatterns": [
-        "/^\\.github/workflows/renovate\\.yml$/"
-      ],
-      "matchStrings": [
-        "--package\\s+renovate@(?<currentValue>\\d+\\.\\d+\\.\\d+)"
-      ],
-      "datasourceTemplate": "npm",
-      "depNameTemplate": "renovate",
-      "versioningTemplate": "npm"
     },
     {
       "customType": "regex",
