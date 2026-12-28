@@ -16,8 +16,7 @@ spec:
     helm:
       releaseName: istio-cni
       valuesObject:
-        ambient:
-          enabled: true
+        profile: ambient
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: istio-system

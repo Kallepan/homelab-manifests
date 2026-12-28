@@ -7,4 +7,5 @@ spec:
   source:
     helm:
       valuesObject:
-        meshID: "service-cluster-mesh"
+        global:
+          meshID: "service-cluster-mesh"

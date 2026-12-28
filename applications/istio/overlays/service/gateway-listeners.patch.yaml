@@ -6,11 +6,11 @@ spec:
   listeners:
     - name: http
       protocol: HTTP
-      hostname: "*.svc.home.arpa"
+      hostname: "*.home.arpa"
       port: 80
       allowedRoutes:
         namespaces:
-          from: All
+          from: Same
     - name: https-argocd
       protocol: HTTPS
       port: 443

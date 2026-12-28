@@ -3,6 +3,7 @@ kind: Kustomization
 
 resources:
   - ./resources/gateway.yaml
+  - ./resources/http-redirect.yaml
   - ./resources/ingress-class.yaml
   - ./resources/istio-base.yaml
   - ./resources/istio-cni.yaml
