@@ -22,7 +22,7 @@ data:
           href: http://kajeepan.kandeepan@gmail.com
   docker.yaml: ""
   kubernetes.yaml: |
-    mode: cluster
+    mode: disabled
   services.yaml: |
     - Core Infrastructure:
       - Proxmox Virtual Environment:
@@ -146,7 +146,7 @@ data:
         format:
           dateStyle: long
           timeStyle: long
-        text_size: x1
+        text_size: xl
     - greeting:
         text_size: xl
         text: Welcome to my HomeLab

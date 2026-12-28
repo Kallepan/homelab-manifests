@@ -21,6 +21,7 @@ spec:
       labels:
         app.kubernetes.io/name: homepage
     spec:
+      automountServiceAccountToken: false
       dnsPolicy: ClusterFirst
       enableServiceLinks: true
       securityContext:
