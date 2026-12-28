@@ -89,6 +89,15 @@ spec:
               port: http
               scheme: HTTP
             timeoutSeconds: 1
+          startupProbe:
+            failureThreshold: 30
+            periodSeconds: 5
+            successThreshold: 1
+            httpGet:
+              path: /healthcheck
+              port: http
+              scheme: HTTP
+            timeoutSeconds: 1
           resources:
             limits:
               cpu: "1"
