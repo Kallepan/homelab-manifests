@@ -10,3 +10,4 @@ resources:
   - ./resources/keycloak.yaml
   - ./resources/network-policy.yaml
   - ./resources/http-route.yaml
+  - ./resources/peer-authentication.yaml

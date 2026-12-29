@@ -7,3 +7,4 @@ resources:
   - ./resources/certificate.yaml
   - ./resources/http-route.yaml
   - ./resources/network-policy.yaml
+  - ./resources/peer-authentication.yaml

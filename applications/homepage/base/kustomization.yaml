@@ -7,4 +7,5 @@ resources:
   - ./resources/deployment.yaml
   - ./resources/http-route.yaml
   - ./resources/namespace.yaml
+  - ./resources/peer-authentication.yaml
   - ./resources/service.yaml

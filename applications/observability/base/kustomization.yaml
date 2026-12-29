@@ -10,5 +10,6 @@ resources:
   - ./resources/loki
   - ./resources/opentelemetry
   - ./resources/namespace.yaml
+  - ./resources/peer-authentication.yaml
   - ./resources/external-secret.yaml
   - ./resources/prometheus-blackbox-exporter.yaml

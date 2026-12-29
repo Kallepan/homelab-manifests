@@ -9,3 +9,4 @@ resources:
   - ./resources/service.yaml
   - ./resources/certificate.yaml
   - ./resources/http-route.yaml
+  - ./resources/peer-authentication.yaml

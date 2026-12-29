@@ -15,3 +15,4 @@ resources:
   - ./resources/clickhouse.yaml
   - ./resources/clickhouse-network-policy.yaml
   - ./resources/application.yaml
+  - ./resources/peer-authentication.yaml

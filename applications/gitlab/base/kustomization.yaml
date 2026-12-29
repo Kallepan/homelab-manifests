@@ -12,3 +12,4 @@ resources:
   - ./resources/gitlab.yaml
   - ./resources/http-route.yaml
   - ./resources/tcp-route.yaml
+  - ./resources/peer-authentication.yaml

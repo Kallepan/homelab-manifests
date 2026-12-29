@@ -12,3 +12,4 @@ resources:
   - ./resources/external-secret.yaml
   - ./resources/database-secret.yaml
   - ./resources/mattermost.yaml
+  - ./resources/peer-authentication.yaml

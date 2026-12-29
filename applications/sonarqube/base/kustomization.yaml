@@ -10,3 +10,4 @@ resources:
   - ./resources/scheduled-backup.yaml
   - ./resources/external-secret.yaml
   - ./resources/application.yaml
+  - ./resources/peer-authentication.yaml
