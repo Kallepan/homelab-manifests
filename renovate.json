@@ -104,6 +104,18 @@
       "datasourceTemplate": "github-tags",
       "depNameTemplate": "apache/kafka",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update CloudNativePG PostgreSQL image version in Cluster manifests",
+      "managerFilePatterns": [
+        "/^applications/.+/base/resources/cluster\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "(?m)^  imageName:\\s*[\"']?(?<depName>[^\\s\"':]+):(?<currentValue>[^\\s\"'@]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?[\"']?\\s*$"
+      ],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
     }
   ],
   "argocd": {
@@ -146,6 +158,19 @@
         "ghcr.io/corentinth/it-tools"
       ],
       "versioning": "regex:^(?<major>\\d{4})\\.(?<minor>\\d{2})\\.(?<patch>\\d{2})-[0-9a-f]+$"
+    },
+    {
+      "description": "Require Dependency Dashboard approval for PostgreSQL major version upgrades",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/cloudnative-pg/postgresql"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "dependencyDashboardApproval": true
     }
   ],
   "ignorePaths": [
