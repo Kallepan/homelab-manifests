@@ -6,3 +6,4 @@ resources:
   - otel-cluster-role.yaml
   - otel-collector-daemonset.yaml
   - otel-collector-deployment.yaml
+  - network-policy.yaml

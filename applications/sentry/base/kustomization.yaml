@@ -10,6 +10,7 @@ resources:
   - ./resources/scheduled-backup.yaml
   - ./resources/pod-monitor.yaml
   - ./resources/kafka.yaml
+  - ./resources/kafka-network-policy.yaml
   - ./resources/kafka-user.yaml
   - ./resources/clickhouse.yaml
   - ./resources/clickhouse-network-policy.yaml

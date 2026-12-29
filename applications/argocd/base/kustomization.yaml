@@ -6,3 +6,4 @@ resources:
   - ./resources/application.yaml
   - ./resources/certificate.yaml
   - ./resources/http-route.yaml
+  - ./resources/network-policy.yaml

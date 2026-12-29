@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: sentry-kafka-ambient-hbone
+  namespace: sentry
+spec:
+  podSelector:
+    matchLabels:
+      strimzi.io/cluster: sentry-kafka
+  policyTypes:
+    - Ingress
+  ingress:
+    # Istio Ambient HBONE mTLS traffic from Sentry pods and Prometheus
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: sentry
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: observability
+      ports:
+        - protocol: TCP
+          port: 15008

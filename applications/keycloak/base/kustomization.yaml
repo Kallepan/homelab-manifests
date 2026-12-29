@@ -8,4 +8,5 @@ resources:
   - ./resources/scheduled-backup.yaml
   - ./resources/external-secret.yaml
   - ./resources/keycloak.yaml
+  - ./resources/network-policy.yaml
   - ./resources/http-route.yaml

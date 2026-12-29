@@ -112,6 +112,8 @@ spec:
               # Kubernetes Cluster IP Range
               - 127.0.0.0/8
               - 10.0.0.0/8
+              # Istio Ambient kubelet probe SNAT IP
+              - 169.254.7.127/32
       global:
         gatewayApi:
           enabled: false
