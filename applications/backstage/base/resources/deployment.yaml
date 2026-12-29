@@ -27,6 +27,14 @@ spec:
         - name: backstage
           image: registry.svc.home.arpa/homelab/backstage/main:latest
           imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
           env:
             - name: NODE_EXTRA_CA_CERTS
               value: /usr/local/share/ca-certificates/homelab-ca.crt
@@ -76,7 +84,7 @@ spec:
             periodSeconds: 10
             successThreshold: 1
             httpGet:
-              path: /healthcheck
+              path: /.backstage/health/v1/liveness
               port: http
               scheme: HTTP
             timeoutSeconds: 1
@@ -85,7 +93,7 @@ spec:
             periodSeconds: 10
             successThreshold: 1
             httpGet:
-              path: /healthcheck
+              path: /.backstage/health/v1/readiness
               port: http
               scheme: HTTP
             timeoutSeconds: 1
@@ -94,7 +102,7 @@ spec:
             periodSeconds: 5
             successThreshold: 1
             httpGet:
-              path: /healthcheck
+              path: /.backstage/health/v1/readiness
               port: http
               scheme: HTTP
             timeoutSeconds: 1
