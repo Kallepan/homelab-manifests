@@ -37,3 +37,7 @@ spec:
           port: 9009
         - protocol: TCP
           port: 15008
+    # Istio Ambient kubelet health probes (SNAT'd by istio-cni)
+    - from:
+        - ipBlock:
+            cidr: 169.254.7.127/32
