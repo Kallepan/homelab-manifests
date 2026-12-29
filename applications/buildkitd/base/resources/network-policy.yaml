@@ -39,6 +39,13 @@ spec:
               protocol: TCP
             - port: "8443"
               protocol: TCP
+    # Homelab S3 storage for GitLab Container Registry redirects (s3.storage.home.arpa)
+    - toCIDR:
+        - 10.10.30.11/32
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     # Public internet registries (block cluster/LAN private CIDRs)
     - toCIDRSet:
         - cidr: 0.0.0.0/0

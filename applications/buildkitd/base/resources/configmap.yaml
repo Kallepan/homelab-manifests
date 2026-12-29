@@ -15,8 +15,13 @@ data:
       minFreeSpace = "5GB"
 
       [[worker.oci.gcpolicy]]
-        all = true
         keepDuration = "48h"
+        maxUsedSpace = "60%"
+
+      [[worker.oci.gcpolicy]]
+        all = true
+        maxUsedSpace = "80%"
+        minFreeSpace = "5GB"
 
     [registry."registry.svc.home.arpa"]
       ca = ["/etc/ssl/certs/registry-ca.crt"]
