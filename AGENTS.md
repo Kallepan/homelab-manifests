@@ -20,6 +20,20 @@ applications/cert-manager/overlays/service`).
 - All cluster mutations and state management must go through GitOps (ArgoCD) via repository changes.
 - `kubectl` must strictly be used for **read-only inspection and troubleshooting** (e.g. `get`, `describe`, `logs`, `explain`).
 
+## Kubeconfig
+
+The kubeconfig for the `service` cluster is located at `~/homelab/cluster-bootstrap/output/service/configs/kubeconfig`.
+
+Use it with the Devbox-managed `kubectl` (and `helm`) tools either by passing `--kubeconfig` or setting `KUBECONFIG`:
+
+```sh
+devbox run -- kubectl --kubeconfig ~/homelab/cluster-bootstrap/output/service/configs/kubeconfig get pods -A
+# or
+KUBECONFIG=~/homelab/cluster-bootstrap/output/service/configs/kubeconfig devbox run -- kubectl get pods -A
+```
+
+The same flag or environment variable works with `helm` and inside `devbox shell`.
+
 # PostgreSQL (CloudNativePG) Conventions
 
 - Whenever adding a CloudNativePG `Cluster` CR (`postgresql.cnpg.io/v1`), also provision a matching `PodMonitor` (`monitoring.coreos.com/v1`) in `base/resources/pod-monitor.yaml` and include it in `base/kustomization.yaml`.
