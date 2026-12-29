@@ -42,24 +42,3 @@ spec:
   portLevelMtls:
     "8123":
       mode: PERMISSIVE
----
-apiVersion: security.istio.io/v1
-kind: PeerAuthentication
-metadata:
-  name: strimzi-cluster-operator
-  namespace: sentry
-  annotations:
-    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
-spec:
-  selector:
-    matchLabels:
-      strimzi.io/cluster: sentry-kafka
-  mtls:
-    mode: STRICT
-  portLevelMtls:
-    "8443":
-      mode: PERMISSIVE
-    "9090":
-      mode: PERMISSIVE
-    "9091":
-      mode: PERMISSIVE

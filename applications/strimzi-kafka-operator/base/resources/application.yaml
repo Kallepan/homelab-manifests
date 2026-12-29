@@ -18,7 +18,6 @@ spec:
       valuesObject:
         watchNamespaces:
           - kafka
-          - sentry
   destination:
     server: 'https://kubernetes.default.svc'
     namespace: strimzi-kafka-operator

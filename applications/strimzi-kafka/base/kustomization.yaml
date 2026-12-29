@@ -6,4 +6,6 @@ resources:
   - ./resources/external-secret.yaml
   - ./resources/certificate.yaml
   - ./resources/kafka.yaml
+  - ./resources/kafka-network-policy.yaml
   - ./resources/kafka-user.yaml
+  - ./resources/peer-authentication.yaml

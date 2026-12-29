@@ -47,8 +47,8 @@ spec:
         kafka:
           enabled: false
         externalKafka:
-          host: sentry-kafka-kafka-bootstrap.sentry.svc.cluster.local
-          port: 9092
+          host: kafka-kafka-bootstrap.kafka.svc.cluster.local
+          port: 9093
           sasl:
             mechanism: SCRAM-SHA-512
             existingSecret: sentry-kafka-credentials
