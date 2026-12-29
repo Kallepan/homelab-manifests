@@ -25,6 +25,8 @@ spec:
           cm:
             accounts.backstage: apiKey
             accounts.backstage.enabled: "true"
+            accounts.ai: apiKey
+            accounts.ai.enabled: "true"
             # resource.customizations: |
             #   gateway.networking.k8s.io/HTTPRoute:
             #     health.lua: |
@@ -149,6 +151,13 @@ spec:
               p, role:backstage, clusters, get, *, allow
               p, role:backstage, projects, get, *, allow
               g, backstage, role:backstage
+              # Allow AI assistant read-only access, pod logs, and sync
+              p, role:ai, applications, get, */*, allow
+              p, role:ai, applications, sync, */*, allow
+              p, role:ai, logs, get, */*, allow
+              p, role:ai, clusters, get, *, allow
+              p, role:ai, projects, get, *, allow
+              g, ai, role:ai
         server:
           ingress:
             enabled: false
