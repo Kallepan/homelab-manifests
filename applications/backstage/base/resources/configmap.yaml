@@ -61,6 +61,11 @@ data:
               resolvers:
                 - resolver: emailMatchingUserEntityProfileEmail
 
+    scaffolder:
+      defaultEnvironment:
+        secrets:
+          GITLAB_GROUP_ACCESS_TOKEN: ${GITLAB_GROUP_ACCESS_TOKEN}
+
     catalog:
       providers:
         gitlab:
