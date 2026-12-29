@@ -4,6 +4,8 @@ kind: Kustomization
 resources:
   - ./resources/namespace.yaml
   - ./resources/application.yaml
+  - ./resources/gitlab-backstage-projects-secret.yaml
+  - ./resources/backstage-projects-applicationset.yaml
   - ./resources/certificate.yaml
   - ./resources/http-route.yaml
   - ./resources/network-policy.yaml

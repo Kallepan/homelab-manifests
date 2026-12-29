@@ -1,0 +1,117 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: backstage-projects
+  namespace: argocd
+spec:
+  description: Services scaffolded by Backstage into homelab/backstage-projects
+  sourceRepos:
+    - https://gitlab.svc.home.arpa/homelab/backstage-projects/*
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "!argocd"
+    - server: https://kubernetes.default.svc
+      namespace: "!backstage"
+    - server: https://kubernetes.default.svc
+      namespace: "!buildkitd"
+    - server: https://kubernetes.default.svc
+      namespace: "!cert-manager"
+    - server: https://kubernetes.default.svc
+      namespace: "!cnpg-operator"
+    - server: https://kubernetes.default.svc
+      namespace: "!external-secrets"
+    - server: https://kubernetes.default.svc
+      namespace: "!external-secrets-operator"
+    - server: https://kubernetes.default.svc
+      namespace: "!gitlab"
+    - server: https://kubernetes.default.svc
+      namespace: "!gitlab-operator"
+    - server: https://kubernetes.default.svc
+      namespace: "!gitlab-runner"
+    - server: https://kubernetes.default.svc
+      namespace: "!gitlab-runner-jobs"
+    - server: https://kubernetes.default.svc
+      namespace: "!istio-system"
+    - server: https://kubernetes.default.svc
+      namespace: "!keycloak"
+    - server: https://kubernetes.default.svc
+      namespace: "!keycloak-operator"
+    - server: https://kubernetes.default.svc
+      namespace: "!kube-node-lease"
+    - server: https://kubernetes.default.svc
+      namespace: "!kube-public"
+    - server: https://kubernetes.default.svc
+      namespace: "!kube-system"
+    - server: https://kubernetes.default.svc
+      namespace: "!kyverno"
+    - server: https://kubernetes.default.svc
+      namespace: "!observability"
+    - server: https://kubernetes.default.svc
+      namespace: "!olm"
+    - server: https://kubernetes.default.svc
+      namespace: "!opentelemetry-operator"
+    - server: https://kubernetes.default.svc
+      namespace: "!reloader"
+    - server: https://kubernetes.default.svc
+      namespace: "!renovate-operator"
+    - server: https://kubernetes.default.svc
+      namespace: "!trust-manager"
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: backstage-projects
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  generators:
+    - scmProvider:
+        cloneProtocol: https
+        requeueAfterSeconds: 60
+        gitlab:
+          group: homelab/backstage-projects
+          api: https://gitlab.svc.home.arpa
+          includeSubgroups: true
+          allBranches: false
+          tokenRef:
+            secretName: argocd-gitlab-backstage-projects-creds
+            key: password
+          caRef:
+            configMapName: argocd-tls-certs-cm
+            key: gitlab.svc.home.arpa
+        filters:
+          - pathsExist:
+              - helm/Chart.yaml
+  template:
+    metadata:
+      name: "{{ .repository }}"
+      labels:
+        app.kubernetes.io/managed-by: backstage-projects
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    spec:
+      project: backstage-projects
+      source:
+        repoURL: "{{ .url }}"
+        targetRevision: "{{ .branch }}"
+        path: helm
+        helm:
+          releaseName: "{{ .repository }}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "{{ .repository }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ServerSideApply=true

@@ -53,6 +53,16 @@ spec:
                 configMapKeyRef:
                   name: backstage-config
                   key: GITLAB_HOST
+            - name: KEYCLOAK_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: backstage-config
+                  key: KEYCLOAK_BASE_URL
+            - name: KEYCLOAK_REALM
+              valueFrom:
+                configMapKeyRef:
+                  name: backstage-config
+                  key: KEYCLOAK_REALM
           envFrom:
             - secretRef:
                 name: backstage-application-credentials

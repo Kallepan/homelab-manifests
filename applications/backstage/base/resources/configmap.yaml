@@ -7,6 +7,8 @@ data:
   ARGOCD_SERVER_URL: https://argocd.svc.home.arpa
   AUTH_OIDC_METADATA_URL: https://sso.svc.home.arpa/realms/homelab/.well-known/openid-configuration
   GITLAB_HOST: gitlab.svc.home.arpa
+  KEYCLOAK_BASE_URL: https://sso.svc.home.arpa
+  KEYCLOAK_REALM: homelab
   app-config.yaml: |
     app:
       baseUrl: https://backstage.svc.home.arpa
@@ -79,6 +81,17 @@ data:
             schedule:
               frequency: { minutes: 15 }
               timeout: { minutes: 3 }
+        keycloakOrg:
+          default:
+            baseUrl: ${KEYCLOAK_BASE_URL}
+            loginRealm: ${KEYCLOAK_REALM}
+            realm: ${KEYCLOAK_REALM}
+            clientId: ${AUTH_OIDC_CLIENT_ID}
+            clientSecret: ${AUTH_OIDC_CLIENT_SECRET}
+            schedule:
+              frequency: { minutes: 15 }
+              timeout: { minutes: 3 }
+              initialDelay: { seconds: 15 }
       locations:
         - type: url
           target: https://gitlab.svc.home.arpa/homelab/backstage-catalog/-/blob/main/catalog/homelab.yaml
