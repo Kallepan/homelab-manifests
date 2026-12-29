@@ -6,6 +6,7 @@ metadata:
     name: observability
     app: observability
     homelab-ca: "true"
+    istio.io/dataplane-mode: ambient
     pod-security.kubernetes.io/enforce: privileged
     pod-security.kubernetes.io/warn: baseline
     pod-security.kubernetes.io/audit: baseline

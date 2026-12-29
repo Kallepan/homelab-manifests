@@ -4,3 +4,4 @@ metadata:
   name: pgadmin
   labels:
     app.kubernetes.io/name: pgadmin
+    istio.io/dataplane-mode: ambient

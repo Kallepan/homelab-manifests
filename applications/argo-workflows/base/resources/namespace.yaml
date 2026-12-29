@@ -5,6 +5,7 @@ metadata:
   labels:
     name: argo-workflows
     homelab-ca: "true"
+    istio.io/dataplane-mode: ambient
 ---
 apiVersion: v1
 kind: Namespace

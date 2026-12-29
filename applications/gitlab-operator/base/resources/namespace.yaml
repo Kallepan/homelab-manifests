@@ -7,3 +7,4 @@ metadata:
   labels:
     name: gitlab
     homelab-ca: "true"
+    istio.io/dataplane-mode: ambient

@@ -23,6 +23,8 @@ spec:
       ports:
         - protocol: TCP
           port: 9200
+        - protocol: TCP
+          port: 15008
     - from:
         - podSelector:
             matchLabels:
@@ -33,6 +35,8 @@ spec:
           port: 9200
         - protocol: TCP
           port: 9300
+        - protocol: TCP
+          port: 15008
   egress:
     - to:
         - podSelector:
@@ -44,6 +48,8 @@ spec:
           port: 9200
         - protocol: TCP
           port: 9300
+        - protocol: TCP
+          port: 15008
     - to:
         - namespaceSelector:
             matchLabels:
@@ -78,6 +84,8 @@ spec:
       ports:
         - protocol: TCP
           port: 9200
+        - protocol: TCP
+          port: 15008
     - to:
         - namespaceSelector:
             matchLabels:

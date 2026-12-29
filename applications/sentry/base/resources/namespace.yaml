@@ -5,3 +5,4 @@ metadata:
   labels:
     name: sentry
     homelab-ca: "true"
+    istio.io/dataplane-mode: ambient
