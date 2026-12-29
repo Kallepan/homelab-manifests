@@ -104,18 +104,6 @@
       "datasourceTemplate": "github-tags",
       "depNameTemplate": "apache/kafka",
       "versioningTemplate": "semver"
-    },
-    {
-      "customType": "regex",
-      "description": "Update container images embedded in kube-prometheus-stack Helm valuesObject",
-      "managerFilePatterns": [
-        "/^applications/observability/base/resources/kube-prometheus-stack/application\\.ya?ml$/"
-      ],
-      "matchStrings": [
-        "(?m)^\\s+image:\\s*[\"']?(?<depName>[a-z0-9./_-]+/[a-z0-9._-]+):(?<currentValue>\\d+\\.\\d+\\.\\d+)[\"']?\\s*$"
-      ],
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "semver"
     }
   ],
   "argocd": {
