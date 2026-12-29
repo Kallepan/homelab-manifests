@@ -1,20 +1,26 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: sentry-kafka-ambient-hbone
-  namespace: sentry
+  name: kafka-ambient-hbone
+  namespace: kafka
 spec:
   podSelector:
     matchLabels:
-      strimzi.io/cluster: sentry-kafka
+      strimzi.io/cluster: kafka
   policyTypes:
     - Ingress
   ingress:
-    # Istio Ambient HBONE mTLS traffic from Sentry pods and Prometheus
+    # Istio Ambient HBONE mTLS traffic from Kafka, Sentry, Istio Gateway, and Prometheus
     - from:
         - namespaceSelector:
             matchLabels:
+              kubernetes.io/metadata.name: kafka
+        - namespaceSelector:
+            matchLabels:
               kubernetes.io/metadata.name: sentry
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: istio-system
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: observability

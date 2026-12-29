@@ -16,6 +16,12 @@ spec:
         tls: true
         authentication:
           type: scram-sha-512
+      - name: plain
+        port: 9093
+        type: internal
+        tls: false
+        authentication:
+          type: scram-sha-512
       - name: lan
         port: 9094
         type: tlsroute
