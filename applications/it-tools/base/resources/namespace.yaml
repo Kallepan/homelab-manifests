@@ -4,3 +4,4 @@ metadata:
   name: it-tools
   labels:
     app.kubernetes.io/name: it-tools
+    istio.io/dataplane-mode: ambient
