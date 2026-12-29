@@ -9,24 +9,20 @@ spec:
   version: "12.2.1"
   ingress:
     enabled: false
-  mattermostEnv:
-    - name: MM_SERVICESETTINGS_ALLOWCORSFROM
-      value: "*"
-  podExtensions:
-    initContainers:
-      - name: init
-        image: busybox:1.38.0
-        command: ["sh", "-c"]
-        args:
-          - |
-            chmod -R 777 /mattermost/data
-        volumeMounts:
-          - name: mattermost-data
-            mountPath: /mattermost/data
-        resources:
-          requests:
-            cpu: 10m
-            memory: 10Mi
+  podTemplate:
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 2000
+      runAsGroup: 2000
+      fsGroup: 2000
+      fsGroupChangePolicy: OnRootMismatch
+      seccompProfile:
+        type: RuntimeDefault
+    containerSecurityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
   database:
     external:
       secret: mattermost-database-secret
@@ -38,6 +34,10 @@ spec:
       mountPath: /etc/ssl/certs/homelab-ca.crt
       subPath: homelab-ca.crt
       readOnly: true
+    - name: pg-ca-secret
+      mountPath: /etc/ssl/certs/mattermost-pg-ca.crt
+      subPath: ca.crt
+      readOnly: true
   volumes:
     - name: ca-secret
       secret:
@@ -45,3 +45,9 @@ spec:
           - key: homelab-ca.crt
             path: homelab-ca.crt
         secretName: homelab-ca
+    - name: pg-ca-secret
+      secret:
+        items:
+          - key: ca.crt
+            path: ca.crt
+        secretName: mattermost-postgresql-ca
