@@ -319,6 +319,9 @@ spec:
                 static_configs:
                   - targets:
                       - alloy.infra.home.arpa
+                basic_auth:
+                  username_file: /etc/prometheus/secrets/alloy-basic-auth/username
+                  password_file: /etc/prometheus/secrets/alloy-basic-auth/password
                 tls_config:
                   ca_file: /etc/prometheus/secrets/homelab-ca/homelab-ca.crt
                 relabel_configs:
@@ -444,6 +447,7 @@ spec:
             secrets:
               - homelab-ca
               - gitlab-liveness-target
+              - alloy-basic-auth
             retention: 15d
             retentionSize: 20GB
   destination:
