@@ -7,6 +7,7 @@ data:
   ARGOCD_SERVER_URL: https://argocd.svc.home.arpa
   AUTH_OIDC_METADATA_URL: https://sso.svc.home.arpa/realms/homelab/.well-known/openid-configuration
   GITLAB_HOST: gitlab.svc.home.arpa
+  GRAFANA_URL: https://grafana.svc.home.arpa
   KEYCLOAK_BASE_URL: https://sso.svc.home.arpa
   KEYCLOAK_REALM: homelab
   app-config.yaml: |
@@ -47,6 +48,25 @@ data:
             - name: default
               url: ${ARGOCD_SERVER_URL}
               token: ${ARGOCD_AUTH_TOKEN}
+
+    sonarqube:
+      baseUrl: ${SONARQUBE_URL:-}
+      apiKey: ${SONARQUBE_API_KEY:-}
+
+    grafana:
+      hosts:
+        - id: default
+          domain: ${GRAFANA_URL}
+          proxyPath: /grafana/api
+          unifiedAlerting: true
+
+    proxy:
+      endpoints:
+        '/grafana/api':
+          target: ${GRAFANA_URL}
+          allowedMethods: ['GET']
+          headers:
+            Authorization: Bearer ${GRAFANA_TOKEN:-}
 
     auth:
       environment: production

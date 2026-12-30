@@ -53,6 +53,11 @@ spec:
                 configMapKeyRef:
                   name: backstage-config
                   key: GITLAB_HOST
+            - name: GRAFANA_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: backstage-config
+                  key: GRAFANA_URL
             - name: KEYCLOAK_BASE_URL
               valueFrom:
                 configMapKeyRef:
@@ -74,6 +79,12 @@ spec:
                 name: backstage-argocd-credentials
             - secretRef:
                 name: backstage-gitlab-credentials
+            - secretRef:
+                name: backstage-sonarqube-credentials
+                optional: true
+            - secretRef:
+                name: backstage-grafana-credentials
+                optional: true
           volumeMounts:
             - name: backstage-config
               mountPath: /app/app-config.yaml
