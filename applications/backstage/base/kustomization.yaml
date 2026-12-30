@@ -3,7 +3,7 @@ kind: Kustomization
 
 images:
   - name: registry.svc.home.arpa/homelab/backstage/main
-    newTag: 0.0.43
+    newTag: 0.0.45
 
 resources:
   - ./resources/namespace.yaml
