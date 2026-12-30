@@ -5,7 +5,7 @@ metadata:
   namespace: backstage
 spec:
   instances: 2
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-system-trixie
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie
 
   resources:
     requests:
@@ -27,6 +27,7 @@ spec:
   backup:
     barmanObjectStore:
       destinationPath: s3://pg-backups/backstage-postgresql
+      serverName: backstage-postgresql-pg19
       endpointURL: https://s3.storage.home.arpa
       s3Credentials:
         accessKeyId:
