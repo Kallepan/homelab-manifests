@@ -3,61 +3,15 @@ kind: AppProject
 metadata:
   name: backstage-projects
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   description: Services scaffolded by Backstage into homelab/backstage-projects
   sourceRepos:
     - https://gitlab.svc.home.arpa/homelab/backstage-projects/*
   destinations:
     - server: https://kubernetes.default.svc
-      namespace: "!argocd"
-    - server: https://kubernetes.default.svc
-      namespace: "!backstage"
-    - server: https://kubernetes.default.svc
-      namespace: "!buildkitd"
-    - server: https://kubernetes.default.svc
-      namespace: "!cert-manager"
-    - server: https://kubernetes.default.svc
-      namespace: "!cnpg-operator"
-    - server: https://kubernetes.default.svc
-      namespace: "!external-secrets"
-    - server: https://kubernetes.default.svc
-      namespace: "!external-secrets-operator"
-    - server: https://kubernetes.default.svc
-      namespace: "!gitlab"
-    - server: https://kubernetes.default.svc
-      namespace: "!gitlab-operator"
-    - server: https://kubernetes.default.svc
-      namespace: "!gitlab-runner"
-    - server: https://kubernetes.default.svc
-      namespace: "!gitlab-runner-jobs"
-    - server: https://kubernetes.default.svc
-      namespace: "!istio-system"
-    - server: https://kubernetes.default.svc
-      namespace: "!keycloak"
-    - server: https://kubernetes.default.svc
-      namespace: "!keycloak-operator"
-    - server: https://kubernetes.default.svc
-      namespace: "!kube-node-lease"
-    - server: https://kubernetes.default.svc
-      namespace: "!kube-public"
-    - server: https://kubernetes.default.svc
-      namespace: "!kube-system"
-    - server: https://kubernetes.default.svc
-      namespace: "!kyverno"
-    - server: https://kubernetes.default.svc
-      namespace: "!observability"
-    - server: https://kubernetes.default.svc
-      namespace: "!olm"
-    - server: https://kubernetes.default.svc
-      namespace: "!opentelemetry-operator"
-    - server: https://kubernetes.default.svc
-      namespace: "!reloader"
-    - server: https://kubernetes.default.svc
-      namespace: "!renovate-operator"
-    - server: https://kubernetes.default.svc
-      namespace: "!trust-manager"
-    - server: https://kubernetes.default.svc
-      namespace: "*"
+      namespace: "app-*"
   clusterResourceWhitelist: []
   namespaceResourceWhitelist:
     - group: "*"
@@ -68,6 +22,8 @@ kind: ApplicationSet
 metadata:
   name: backstage-projects
   namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   goTemplate: true
   goTemplateOptions:
@@ -92,7 +48,7 @@ spec:
               - helm/Chart.yaml
   template:
     metadata:
-      name: "{{ .repository }}"
+      name: "app-{{ .repository }}"
       labels:
         app.kubernetes.io/managed-by: backstage-projects
       finalizers:
@@ -107,7 +63,7 @@ spec:
           releaseName: "{{ .repository }}"
       destination:
         server: https://kubernetes.default.svc
-        namespace: "{{ .repository }}"
+        namespace: "app-{{ .repository }}"
       syncPolicy:
         automated:
           prune: true
