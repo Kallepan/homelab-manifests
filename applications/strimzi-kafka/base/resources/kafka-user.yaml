@@ -32,27 +32,375 @@ spec:
   authorization:
     type: simple
     acls:
+      # Topic ACLs (prefix families)
       - resource:
           type: topic
-          name: "*"
-          patternType: literal
+          name: ingest-
+          patternType: prefix
         operations:
           - Read
           - Write
           - Create
-          - Delete
           - Alter
           - Describe
           - DescribeConfigs
           - AlterConfigs
       - resource:
+          type: topic
+          name: snuba-
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: taskworker
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: scheduled-subscriptions-
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: monitors-
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: outcomes
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: profiles
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: uptime-
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: events
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: transactions
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: generic-
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: subscription-results-
+          patternType: prefix
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      # Topic ACLs (individual literal topics)
+      - resource:
+          type: topic
+          name: buffered-segments
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: cdc
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: eap-spans-subscription-results
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: event-replacements
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: group-attributes
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: metrics-subscription-results
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: processed-profiles
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: shared-resources-usage
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      - resource:
+          type: topic
+          name: task-worker
+          patternType: literal
+        operations:
+          - Read
+          - Write
+          - Create
+          - Alter
+          - Describe
+          - DescribeConfigs
+          - AlterConfigs
+      # Consumer group ACLs (prefix families)
+      - resource:
           type: group
-          name: "*"
+          name: snuba-
+          patternType: prefix
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: ingest-
+          patternType: prefix
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: taskworker
+          patternType: prefix
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: monitors-
+          patternType: prefix
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: subscription-results-
+          patternType: prefix
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: post-process-forwarder
+          patternType: prefix
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: query-subscription-consumer
+          patternType: prefix
+        operations:
+          - Read
+          - Describe
+      # Consumer group ACLs (individual literal groups)
+      - resource:
+          type: group
+          name: accepted_outcomes
           patternType: literal
         operations:
           - Read
           - Describe
-          - Delete
+      - resource:
+          type: group
+          name: eap_items_group
+          patternType: literal
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: generic_events_group
+          patternType: literal
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: group_attributes
+          patternType: literal
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: metrics-consumer
+          patternType: literal
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: process-spans
+          patternType: literal
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: replays_group
+          patternType: literal
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: transactions_group
+          patternType: literal
+        operations:
+          - Read
+          - Describe
+      - resource:
+          type: group
+          name: uptime-results
+          patternType: literal
+        operations:
+          - Read
+          - Describe
+      # Cluster ACL
       - resource:
           type: cluster
         operations:

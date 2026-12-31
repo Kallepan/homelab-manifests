@@ -5,4 +5,4 @@ metadata:
   labels:
     name: cert-manager
     app: cert-manager
-    openbao-access: "true"
+    homelab-ca: "true"

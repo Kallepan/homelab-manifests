@@ -230,7 +230,7 @@ template name="" cluster="service" external_secret="false" postgres="false":
             property: PG_BACKUPS_SECRET_ACCESS_KEY
         - secretKey: ca.crt
           remoteRef:
-            key: certificates/cert-manager-ca
+            key: certificates/homelab-ca
             property: tls.crt
     EOF
         cat >> "$dir/base/kustomization.yaml" <<EOF
