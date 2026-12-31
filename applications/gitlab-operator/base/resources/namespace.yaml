@@ -7,4 +7,5 @@ metadata:
   labels:
     name: gitlab
     homelab-ca: "true"
+    openbao-access: "true"
     istio.io/dataplane-mode: ambient

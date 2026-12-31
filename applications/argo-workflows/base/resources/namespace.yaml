@@ -5,6 +5,7 @@ metadata:
   labels:
     name: argo-workflows
     homelab-ca: "true"
+    openbao-access: "true"
     istio.io/dataplane-mode: ambient
 ---
 apiVersion: v1
@@ -14,3 +15,4 @@ metadata:
   labels:
     name: workflows
     homelab-ca: "true"
+    openbao-access: "true"

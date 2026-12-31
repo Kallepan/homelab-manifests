@@ -6,3 +6,4 @@ metadata:
     name: renovate-operator
     app: renovate-operator
     homelab-ca: "true"
+    openbao-access: "true"

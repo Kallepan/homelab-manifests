@@ -4,6 +4,7 @@ metadata:
   name: keycloak
   labels:
     name: keycloak
+    openbao-access: "true"
     istio.io/dataplane-mode: ambient
     pod-security.kubernetes.io/enforce: privileged
     pod-security.kubernetes.io/warn: privileged

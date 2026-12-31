@@ -4,4 +4,5 @@ metadata:
   name: kafka
   labels:
     name: kafka
+    openbao-access: "true"
     istio.io/dataplane-mode: ambient

@@ -16,6 +16,9 @@ spec:
   namespaceResourceWhitelist:
     - group: "*"
       kind: "*"
+  namespaceResourceBlacklist:
+    - group: external-secrets.io
+      kind: "*"
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
