@@ -6,4 +6,5 @@ metadata:
     argocd.argoproj.io/sync-options: Prune=false
   labels:
     name: argocd
+    openbao-access: "true"
     istio.io/dataplane-mode: ambient

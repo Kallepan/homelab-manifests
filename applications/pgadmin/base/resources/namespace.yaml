@@ -4,4 +4,5 @@ metadata:
   name: pgadmin
   labels:
     app.kubernetes.io/name: pgadmin
+    openbao-access: "true"
     istio.io/dataplane-mode: ambient

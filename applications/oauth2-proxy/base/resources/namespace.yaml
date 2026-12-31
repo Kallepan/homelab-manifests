@@ -5,4 +5,5 @@ metadata:
   labels:
     app.kubernetes.io/name: oauth2-proxy
     homelab-ca: "true"
+    openbao-access: "true"
     istio.io/dataplane-mode: ambient

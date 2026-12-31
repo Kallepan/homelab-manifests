@@ -69,6 +69,11 @@ template name="" cluster="service" external_secret="false" postgres="false":
       labels:
         name: $app_name
     EOF
+    if [ "$include_external_secret" = "true" ] || [ "$include_postgres" = "true" ]; then
+        cat >> "$dir/base/resources/namespace.yaml" <<EOF
+        openbao-access: "true"
+    EOF
+    fi
     cat > "$dir/base/resources/application.yaml" <<EOF
     apiVersion: argoproj.io/v1alpha1
     kind: Application

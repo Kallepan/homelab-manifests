@@ -4,6 +4,7 @@ metadata:
   name: gitlab-runner
   labels:
     app: gitlab-runner
+    openbao-access: "true"
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/warn: restricted
     pod-security.kubernetes.io/audit: restricted
